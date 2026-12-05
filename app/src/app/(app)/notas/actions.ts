@@ -1,5 +1,6 @@
 "use server";
 
+import { aguardandoConexao } from "@/lib/marketplaces/conexao";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -87,6 +88,7 @@ export async function emitirNota(id: string) {
   revalidatePath("/notas");
   revalidatePath("/pedidos");
   if (envio === "enviada") voltar(id, "aviso", "NF-e autorizada e enviada ao Magalu: o pedido já está com a nota lá.");
+  else if (aguardandoConexao(envio)) voltar(id, "aviso", "NF-e autorizada. A conexão com o Magalu está pendente: a nota vai para o pedido de lá sozinha assim que ela voltar.");
   else if (envio) voltar(id, "erro", `NF-e autorizada, mas o Magalu não aceitou a nota: ${envio}. O ERP tenta de novo sozinho; você também pode usar "Sincronizar nota no Magalu".`);
 }
 
@@ -96,6 +98,7 @@ export async function reenviarNotaMarketplace(id: string) {
   const envio = await enviarNotaAoMarketplace(id).catch((e: Error) => e.message);
   revalidatePath(`/notas/${id}`);
   if (envio === "enviada") voltar(id, "aviso", "Nota sincronizada: o pedido no Magalu está com esta NF-e.");
+  if (aguardandoConexao(envio)) voltar(id, "aviso", "A conexão com o Magalu está pendente: a nota vai sozinha assim que ela voltar.");
   voltar(id, "erro", envio ? `O Magalu não aceitou a nota: ${envio}` : "Esta nota não é de um pedido do Magalu.");
 }
 

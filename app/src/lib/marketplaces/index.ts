@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { contasMarketplace, pedidosMarketplace, type ContaMarketplace, type Marketplace } from "@/db/schema";
 import { decrypt, encrypt } from "@/lib/crypto";
@@ -10,6 +10,7 @@ import { situacaoPedido } from "./situacao";
 import { magalu } from "./magalu";
 import { mercadoLivre } from "./mercadolivre";
 import { shopee } from "./shopee";
+import { PREFIXO_CONEXAO, type SituacaoConta } from "./conexao";
 import { MarketplaceError, type ContaComToken, type EntregaPedido, type MarketplaceAdapter } from "./types";
 
 export const ADAPTERS: Record<Marketplace, MarketplaceAdapter> = {
@@ -41,15 +42,17 @@ const pausas = (g.__pausasLogin ??= new Map<number, Pausa>());
 /** Grava (ou atualiza) a conta recém-autorizada e importa o histórico de pedidos em segundo plano. */
 export async function guardarContaConectada(marketplace: Marketplace, conta: Awaited<ReturnType<MarketplaceAdapter["conectar"]>>) {
   const valores = {
-    nome: conta.nome,
     accessTokenEnc: encrypt(conta.accessToken),
     refreshTokenEnc: encrypt(conta.refreshToken),
     expiraEm: conta.expiraEm,
     dados: conta.dados ?? null,
+    situacao: "",
+    situacaoEm: null,
   };
+  // Reconexão: o nome da conta fica o que já era (o Magalu, por exemplo, não manda o nome da loja).
   const [salva] = await db
     .insert(contasMarketplace)
-    .values({ marketplace, idExterno: conta.idExterno, ...valores })
+    .values({ marketplace, idExterno: conta.idExterno, nome: conta.nome, ...valores })
     .onConflictDoUpdate({ target: [contasMarketplace.marketplace, contasMarketplace.idExterno], set: valores })
     .returning({ id: contasMarketplace.id });
   pausas.delete(salva!.id);
@@ -62,24 +65,49 @@ export function liberarRenovacao(id: number) {
   pausas.delete(id);
 }
 
+/** Grava a situação da conexão da conta (aviso no topo do ERP quando precisa reconectar). */
+export async function marcarSituacao(id: number, situacao: SituacaoConta) {
+  await db
+    .update(contasMarketplace)
+    .set({ situacao, situacaoEm: situacao ? new Date() : null })
+    .where(and(eq(contasMarketplace.id, id), sql`${contasMarketplace.situacao} <> ${situacao}`));
+}
+
+/** Autorização recusada pelo marketplace (refresh token vencido ou revogado): só reconectando. */
+export const autorizacaoVencida = (e: unknown) =>
+  e instanceof MarketplaceError && (e.status === 400 || e.status === 401) && /invalid_grant|expired|revoked|invalid.*refresh/i.test(e.message);
+
+const pendente = (nome: string, motivo: string) => new MarketplaceError(`${PREFIXO_CONEXAO}${nome}: ${motivo}`);
+export const conexaoInstavel = (nome: string) => pendente(nome, `o login do ${nome} está recusando o servidor no momento; o ERP reconecta sozinho e retoma o que ficou pendente`);
+export const conexaoVencida = (nome: string) => pendente(nome, `a autorização da conta venceu; reconecte em Marketplaces para voltar a receber pedidos`);
+
 async function renovarSemInsistir(conta: ContaMarketplace, base: ContaComToken) {
+  const nome = adapter(conta.marketplace).nome;
+  if (conta.situacao === "reconectar") throw conexaoVencida(nome);
   const pausa = pausas.get(conta.id);
   if (pausa && pausa.ate > Date.now()) throw pausa.erro;
   const andamento = renovacoes.get(conta.id);
   if (andamento) return andamento;
   const p = adapter(conta.marketplace)
     .renovar(decrypt(conta.refreshTokenEnc!), base)
-    .then((t) => {
+    .then(async (t) => {
       pausas.delete(conta.id);
+      if (conta.situacao) await marcarSituacao(conta.id, "");
       return t;
     })
-    .catch((e: unknown) => {
+    .catch(async (e: unknown) => {
       if (e instanceof MarketplaceError && (e.bloqueioDeRede || e.status === 429)) {
         const espera = Math.min((pausa?.espera ?? 15 * 60_000) * 2, 4 * 3600_000);
-        const volta = new Date(Date.now() + espera).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-        const erro = new MarketplaceError(`${e.message}. Nova tentativa às ${volta}.`, e.status, e.bloqueioDeRede);
+        const erro = conexaoInstavel(nome);
         pausas.set(conta.id, { ate: Date.now() + espera, espera, erro });
+        console.warn(`[conexão] ${conta.nome}: ${e.message}`);
+        await marcarSituacao(conta.id, "instavel");
         throw erro;
+      }
+      if (autorizacaoVencida(e)) {
+        console.warn(`[conexão] ${conta.nome}: ${(e as Error).message}`);
+        await marcarSituacao(conta.id, "reconectar");
+        throw conexaoVencida(nome);
       }
       throw e;
     })

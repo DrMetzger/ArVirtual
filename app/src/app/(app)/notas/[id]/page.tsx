@@ -1,4 +1,5 @@
 import { desc, eq } from "drizzle-orm";
+import { aguardandoConexao } from "@/lib/marketplaces/conexao";
 import { ArrowLeft, Ban, Download, FileText, Mail, PenLine, Send, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,7 +125,10 @@ export default async function NotaPage({
               nota.envioMarketplace === "enviada" ? (
                 <span className="ml-2 font-semibold text-green">· nota já informada no Magalu</span>
               ) : (
-                <span className="ml-2 font-semibold text-gold">· nota ainda não informada no Magalu{nota.envioMarketplace ? ` (${nota.envioMarketplace})` : ""}</span>
+                <span className="ml-2 font-semibold text-gold">
+                  · nota ainda não informada no Magalu
+                  {aguardandoConexao(nota.envioMarketplace) ? " (vai sozinha assim que a conexão com o Magalu voltar)" : nota.envioMarketplace ? ` (${nota.envioMarketplace})` : ""}
+                </span>
               )
             ) : null}
           </p>

@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { aguardandoConexao } from "@/lib/marketplaces/conexao";
 import { MarcaIcone } from "@/components/marca";
 import { ArrowRight, CheckCircle2, Circle, FileText, Gauge, Package, PiggyBank, Printer, ShoppingBag, Snowflake, Trophy, Truck, TrendingUp, Users } from "lucide-react";
 import Link from "next/link";
@@ -264,7 +265,13 @@ export default async function Dashboard() {
                 {t.daPlataforma ? `contados no ${MARKETPLACE_INFO[t.canal].nome}${t.contadoEm ? ` em ${formatDate(t.contadoEm)}` : ""}` : "ainda não contados na plataforma (número do ERP)"}
                 {t.pausados ? ` · ${t.pausados} pausado(s)` : ""} · {t.noErp} ligado(s) a produtos do ERP
               </p>
-              {t.erro ? <p className="text-xs text-red">Última contagem falhou: {t.erro}</p> : null}
+              {t.erro ? (
+                aguardandoConexao(t.erro) ? (
+                  <p className="text-xs text-gold">Contagem em espera: {t.erro.replace(/^[^:]*:\s*/, "")}</p>
+                ) : (
+                  <p className="text-xs text-red">Última contagem falhou: {t.erro}</p>
+                )
+              ) : null}
               <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
                 <div className={`h-full rounded-full ${t.pct >= 100 ? "bg-green" : t.pct >= 60 ? "bg-gold" : "bg-red"}`} style={{ width: `${Math.max(3, t.pct)}%` }} />
               </div>

@@ -7,7 +7,7 @@ import { guardarCodigoPendente } from "@/lib/marketplaces/magalu-login";
 import { MarketplaceError } from "@/lib/marketplaces/types";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ mp: string }> }) {
-  await requireUser();
+  const usuario = await requireUser();
   const { mp } = await params;
   const base = process.env.APP_URL ?? req.nextUrl.origin;
   const jar = await cookies();
@@ -31,8 +31,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ mp: 
       // O login do Magalu bloqueia o endereço da VM: a troca do código é concluída pelo GitHub Actions.
       const code = req.nextUrl.searchParams.get("code");
       if (mp === "magalu" && code && e instanceof MarketplaceError && e.bloqueioDeRede) {
-        guardarCodigoPendente(code, redirectUri);
-        return voltar(`ok=${encodeURIComponent("Autorização do Magalu recebida. O login do Magalu bloqueia o servidor, então a conexão é concluída por outro caminho em instantes; recarregue a página em 1 minuto.")}`);
+        guardarCodigoPendente(code, redirectUri, usuario.sub);
+        return NextResponse.redirect(`${base}/marketplaces/concluir-magalu`);
       }
       throw e;
     }
