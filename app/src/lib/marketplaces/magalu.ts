@@ -54,7 +54,7 @@ async function token(body: Record<string, string>) {
     body: form ? new URLSearchParams(body) : JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
-  return lerResposta<TokenResp>(res, "Magalu");
+  return lerResposta<TokenResp>(res, "O login do Magalu (id.magalu.com)");
 }
 
 async function api<T>(path: string, accessToken: string, init: RequestInit = {}) {

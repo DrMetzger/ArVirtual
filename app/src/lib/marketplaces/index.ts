@@ -10,7 +10,7 @@ import { situacaoPedido } from "./situacao";
 import { magalu } from "./magalu";
 import { mercadoLivre } from "./mercadolivre";
 import { shopee } from "./shopee";
-import type { ContaComToken, EntregaPedido, MarketplaceAdapter } from "./types";
+import { MarketplaceError, type ContaComToken, type EntregaPedido, type MarketplaceAdapter } from "./types";
 
 export const ADAPTERS: Record<Marketplace, MarketplaceAdapter> = {
   mercadolivre: mercadoLivre,
@@ -31,6 +31,39 @@ export function callbackUrl(origin: string, id: Marketplace) {
   return `${process.env.APP_URL ?? origin}/api/marketplaces/${id}/callback`;
 }
 
+// Renovação do acesso: uma por conta de cada vez e, se o login do marketplace bloquear o servidor,
+// espera (30 min, dobrando até 4 h) em vez de insistir a cada sincronização, o que só prolonga o bloqueio.
+type Pausa = { ate: number; espera: number; erro: MarketplaceError };
+const g = globalThis as typeof globalThis & { __renovacoes?: Map<number, Promise<Awaited<ReturnType<MarketplaceAdapter["renovar"]>>>>; __pausasLogin?: Map<number, Pausa> };
+const renovacoes = (g.__renovacoes ??= new Map());
+const pausas = (g.__pausasLogin ??= new Map<number, Pausa>());
+
+async function renovarSemInsistir(conta: ContaMarketplace, base: ContaComToken) {
+  const pausa = pausas.get(conta.id);
+  if (pausa && pausa.ate > Date.now()) throw pausa.erro;
+  const andamento = renovacoes.get(conta.id);
+  if (andamento) return andamento;
+  const p = adapter(conta.marketplace)
+    .renovar(decrypt(conta.refreshTokenEnc!), base)
+    .then((t) => {
+      pausas.delete(conta.id);
+      return t;
+    })
+    .catch((e: unknown) => {
+      if (e instanceof MarketplaceError && (e.bloqueioDeRede || e.status === 429)) {
+        const espera = Math.min((pausa?.espera ?? 15 * 60_000) * 2, 4 * 3600_000);
+        const volta = new Date(Date.now() + espera).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+        const erro = new MarketplaceError(`${e.message}. Nova tentativa às ${volta}.`, e.status, e.bloqueioDeRede);
+        pausas.set(conta.id, { ate: Date.now() + espera, espera, erro });
+        throw erro;
+      }
+      throw e;
+    })
+    .finally(() => renovacoes.delete(conta.id));
+  renovacoes.set(conta.id, p);
+  return p;
+}
+
 /** Devolve um access token válido, renovando e salvando quando estiver perto de expirar. */
 export async function contaComToken(conta: ContaMarketplace): Promise<ContaComToken> {
   const base: ContaComToken = {
@@ -41,7 +74,7 @@ export async function contaComToken(conta: ContaMarketplace): Promise<ContaComTo
   const expira = conta.expiraEm?.getTime() ?? Infinity;
   if (expira - Date.now() > 5 * 60_000 || !conta.refreshTokenEnc) return base;
 
-  const t = await adapter(conta.marketplace).renovar(decrypt(conta.refreshTokenEnc), base);
+  const t = await renovarSemInsistir(conta, base);
   await db
     .update(contasMarketplace)
     .set({
