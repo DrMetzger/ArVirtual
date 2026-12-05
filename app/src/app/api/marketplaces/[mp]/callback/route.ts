@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { db } from "@/db";
-import { contasMarketplace, type Marketplace } from "@/db/schema";
+import { type Marketplace } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { encrypt } from "@/lib/crypto";
-import { adapter, callbackUrl, sincronizarPedidos } from "@/lib/marketplaces";
+import { adapter, callbackUrl, guardarContaConectada } from "@/lib/marketplaces";
+import { guardarCodigoPendente } from "@/lib/marketplaces/magalu-login";
+import { MarketplaceError } from "@/lib/marketplaces/types";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ mp: string }> }) {
   await requireUser();
@@ -22,22 +22,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ mp: 
 
   try {
     const a = adapter(mp);
-    const conta = await a.conectar(req.nextUrl.searchParams, callbackUrl(req.nextUrl.origin, mp as Marketplace));
-    const valores = {
-      nome: conta.nome,
-      accessTokenEnc: encrypt(conta.accessToken),
-      refreshTokenEnc: encrypt(conta.refreshToken),
-      expiraEm: conta.expiraEm,
-      dados: conta.dados ?? null,
-    };
-    const [salva] = await db
-      .insert(contasMarketplace)
-      .values({ marketplace: a.id, idExterno: conta.idExterno, ...valores })
-      .onConflictDoUpdate({ target: [contasMarketplace.marketplace, contasMarketplace.idExterno], set: valores })
-      .returning({ id: contasMarketplace.id });
-    // Conta nova: importa o histórico de pedidos (2 anos) em segundo plano.
-    void sincronizarPedidos({ tipo: "periodo", desde: new Date(Date.now() - 730 * 86400_000), contas: [salva!.id] }).catch(() => undefined);
-    return voltar(`ok=${encodeURIComponent(`${a.nome} conectado: ${conta.nome}. Importando o histórico de pedidos em segundo plano.`)}`);
+    const redirectUri = callbackUrl(req.nextUrl.origin, mp as Marketplace);
+    try {
+      const conta = await a.conectar(req.nextUrl.searchParams, redirectUri);
+      await guardarContaConectada(a.id, conta);
+      return voltar(`ok=${encodeURIComponent(`${a.nome} conectado: ${conta.nome}. Importando o histórico de pedidos em segundo plano.`)}`);
+    } catch (e) {
+      // O login do Magalu bloqueia o endereço da VM: a troca do código é concluída pelo GitHub Actions.
+      const code = req.nextUrl.searchParams.get("code");
+      if (mp === "magalu" && code && e instanceof MarketplaceError && e.bloqueioDeRede) {
+        guardarCodigoPendente(code, redirectUri);
+        return voltar(`ok=${encodeURIComponent("Autorização do Magalu recebida. O login do Magalu bloqueia o servidor, então a conexão é concluída por outro caminho em instantes; recarregue a página em 1 minuto.")}`);
+      }
+      throw e;
+    }
   } catch (e) {
     return voltar(`erro=${encodeURIComponent((e as Error).message)}`);
   }

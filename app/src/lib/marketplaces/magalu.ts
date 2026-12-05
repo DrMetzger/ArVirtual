@@ -55,6 +55,25 @@ export async function corpoRenovacao(refreshToken: string) {
 }
 export const tokensDaRenovacao = (t: TokenResp) => toTokens(t);
 
+/** Corpo (JSON) da troca do código de autorização, para o caminho por fora (GitHub Actions). */
+export async function corpoAutorizacao(code: string, redirectUri: string) {
+  const { clientId, clientSecret } = await credenciais();
+  return JSON.stringify({ grant_type: "authorization_code", client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, code });
+}
+
+/** Conta conectada a partir da resposta do token da autorização. */
+export function contaDaAutorizacao(t: TokenResp) {
+  const d = dadosDoToken(t.access_token);
+  const tenant = d.tenant || `magalu-${Date.now()}`;
+  return {
+    ...toTokens(t),
+    idExterno: tenant,
+    nome: d.nome || "Loja Magalu",
+    // Guarda o que veio no token (sem assinatura) para conferir tenant e escopos concedidos.
+    dados: { escopos: t.scope ?? "", token: d.payload },
+  };
+}
+
 // Troca do código: JSON. Renovação: x-www-form-urlencoded (como na documentação do ID Magalu).
 async function token(body: Record<string, string>) {
   const form = body.grant_type === "refresh_token";
@@ -200,15 +219,7 @@ export const magalu: MarketplaceAdapter = {
       redirect_uri: redirectUri,
       code,
     });
-    const d = dadosDoToken(t.access_token);
-    const tenant = d.tenant || `magalu-${Date.now()}`;
-    return {
-      ...toTokens(t),
-      idExterno: tenant,
-      nome: d.nome || "Loja Magalu",
-      // Guarda o que veio no token (sem assinatura) para conferir tenant e escopos concedidos.
-      dados: { escopos: t.scope ?? "", token: d.payload },
-    };
+    return contaDaAutorizacao(t);
   },
 
   async renovar(refreshToken) {
