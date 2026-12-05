@@ -257,9 +257,9 @@ function NavLinks({ recolhido, onNavigate }: { recolhido?: boolean; onNavigate?:
   );
 }
 
-function Rodape({ usuario, recolhido, onNavigate, appAndroid }: { usuario: Usuario; recolhido?: boolean; onNavigate?: () => void; appAndroid?: string }) {
+function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usuario: Usuario; recolhido?: boolean; onNavigate?: () => void; appAndroid?: string; className?: string }) {
   return (
-    <div className="mt-auto grid gap-2">
+    <div className={cn("mt-auto grid gap-2", className)}>
       {appAndroid ? (
         // Download do APK (link comum: é um arquivo, não uma página).
         <a
@@ -361,7 +361,7 @@ export function Sidebar({
       {open ? (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-sidebar p-4">
+          <aside className="absolute top-0 left-0 flex h-dvh w-72 flex-col overflow-y-auto bg-sidebar p-4 pb-[max(5rem,calc(env(safe-area-inset-bottom)+1rem))]">
             <div className="flex items-center justify-between">
               <Brand />
               <button type="button" onClick={() => setOpen(false)} className="text-white" aria-label="Fechar menu">
@@ -369,7 +369,8 @@ export function Sidebar({
               </button>
             </div>
             <NavLinks onNavigate={() => setOpen(false)} />
-            <Rodape usuario={usuario} onNavigate={() => setOpen(false)} appAndroid={appAndroid} />
+            {/* No celular o rodapé (Configurações, sair) vem logo após o menu: no fim da tela ele ficava atrás da barra do Android. */}
+            <Rodape usuario={usuario} onNavigate={() => setOpen(false)} appAndroid={appAndroid} className="mt-6" />
           </aside>
         </div>
       ) : null}
