@@ -45,6 +45,16 @@ const toTokens = (t: TokenResp): Tokens => ({
   expiraEm: new Date(Date.now() + (t.expires_in ?? 3600) * 1000),
 });
 
+/**
+ * Renovação feita fora da VM (o id.magalu.com bloqueia o endereço dela): o GitHub Actions pede o corpo pronto,
+ * envia ao id.magalu.com e devolve a resposta, que vira tokens aqui.
+ */
+export async function corpoRenovacao(refreshToken: string) {
+  const { clientId, clientSecret } = await credenciais();
+  return new URLSearchParams({ grant_type: "refresh_token", client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken }).toString();
+}
+export const tokensDaRenovacao = (t: TokenResp) => toTokens(t);
+
 // Troca do código: JSON. Renovação: x-www-form-urlencoded (como na documentação do ID Magalu).
 async function token(body: Record<string, string>) {
   const form = body.grant_type === "refresh_token";

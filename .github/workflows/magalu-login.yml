@@ -1,0 +1,68 @@
+name: Login do Magalu (renova o acesso fora da VM)
+
+# O id.magalu.com bloqueia o endereço de internet da VM. Este workflow renova o acesso do ERP ao Magalu
+# a partir do GitHub: pede à VM o corpo da renovação, envia ao id.magalu.com e devolve a resposta à VM.
+# Nada sigiloso é impresso: o repositório é público e os logs também.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Renovar mesmo que o acesso ainda não esteja perto de vencer"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: magalu-login
+  cancel-in-progress: false
+
+jobs:
+  renovar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+      ALVO: ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }}
+      PORTA: ${{ secrets.VM_PORT || '22' }}
+      FORCAR: ${{ inputs.forcar && '1' || '0' }}
+    steps:
+      - name: Renovar o acesso
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq sshpass >/dev/null
+          vm() { sshpass -e ssh -p "$PORTA" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o LogLevel=ERROR "$ALVO" "bash -s"; }
+          # Pede os corpos de renovação (ficam só na memória deste job; nunca são impressos).
+          pedidos=$( { echo "FORCAR=$FORCAR"; cat <<'REMOTO'
+          cd /opt/arvirtual-app
+          docker compose exec -T -e FORCAR="$FORCAR" app node --input-type=module </dev/null -e '
+          import { createHmac } from "node:crypto";
+          const k = createHmac("sha256", process.env.AUTH_SECRET).update("rotas-internas").digest("hex");
+          const r = await fetch("http://localhost:3000/api/interno/magalu-login?etapa=pedir&forcar=" + process.env.FORCAR, { method: "POST", headers: { "x-chave-interna": k } });
+          process.stdout.write(await r.text());
+          '
+          REMOTO
+          } | vm )
+          n=$(jq '.contas | length' <<<"$pedidos")
+          echo "Contas Magalu para renovar agora: $n"
+          for i in $(seq 0 $((n - 1))); do
+            id=$(jq -r ".contas[$i].id" <<<"$pedidos")
+            marca=$(jq -r ".contas[$i].marca" <<<"$pedidos")
+            resp=$(jq -r ".contas[$i].corpo" <<<"$pedidos" | curl -s -m 30 -w '\n%{http_code}' -X POST https://id.magalu.com/oauth/token \
+              -H 'Content-Type: application/x-www-form-urlencoded' -H 'Accept: application/json' --data-binary @- || printf '\n000')
+            status=${resp##*$'\n'}
+            dados=$(jq -cn --argjson id "$id" --arg marca "$marca" --argjson status "$status" --arg resposta "${resp%$'\n'*}" '{id:$id,marca:$marca,status:$status,resposta:$resposta}' | base64 -w0)
+            { echo "DADOS=$dados"; cat <<'REMOTO'
+          cd /opt/arvirtual-app
+          docker compose exec -T -e DADOS="$DADOS" app node --input-type=module </dev/null -e '
+          import { createHmac } from "node:crypto";
+          const k = createHmac("sha256", process.env.AUTH_SECRET).update("rotas-internas").digest("hex");
+          const r = await fetch("http://localhost:3000/api/interno/magalu-login?etapa=guardar", { method: "POST", headers: { "x-chave-interna": k, "content-type": "application/json" }, body: Buffer.from(process.env.DADOS, "base64").toString() });
+          console.log(await r.text());
+          '
+          REMOTO
+            } | vm
+          done
