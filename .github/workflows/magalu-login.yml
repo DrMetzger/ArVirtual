@@ -2,6 +2,7 @@ name: Login do Magalu (renova o acesso fora da VM)
 
 # O id.magalu.com bloqueia o endereço de internet da VM. Este workflow renova o acesso do ERP ao Magalu
 # a partir do GitHub: pede à VM o corpo da renovação, envia ao id.magalu.com e devolve a resposta à VM.
+# Também conclui uma reconexão (código de autorização) que a VM não conseguiu trocar.
 # Nada sigiloso é impresso: o repositório é público e os logs também.
 on:
   schedule:
@@ -12,6 +13,10 @@ on:
         description: "Renovar mesmo que o acesso ainda não esteja perto de vencer"
         type: boolean
         default: false
+      esperar:
+        description: "Minutos esperando uma reconexão feita no ERP (0 = não esperar)"
+        type: number
+        default: 0
 
 permissions:
   contents: read
@@ -23,46 +28,59 @@ concurrency:
 jobs:
   renovar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       SSHPASS: ${{ secrets.VM_PSW }}
       ALVO: ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }}
       PORTA: ${{ secrets.VM_PORT || '22' }}
       FORCAR: ${{ inputs.forcar && '1' || '0' }}
+      ESPERAR: ${{ inputs.esperar || 0 }}
     steps:
       - name: Renovar o acesso
         run: |
           set -euo pipefail
           sudo apt-get install -y -qq sshpass >/dev/null
           vm() { sshpass -e ssh -p "$PORTA" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o LogLevel=ERROR "$ALVO" "bash -s"; }
-          # Pede os corpos de renovação (ficam só na memória deste job; nunca são impressos).
-          pedidos=$( { echo "FORCAR=$FORCAR"; cat <<'REMOTO'
+          # Chama uma rota interna do ERP na VM. $1 = etapa; stdin = corpo (base64). Nada disso é impresso.
+          interno() {
+            local dados; dados=$(base64 -w0)
+            { echo "ETAPA=$1 FORCAR=$FORCAR DADOS=$dados"; cat <<'REMOTO'
           cd /opt/arvirtual-app
-          docker compose exec -T -e FORCAR="$FORCAR" app node --input-type=module </dev/null -e '
+          docker compose exec -T -e ETAPA="$ETAPA" -e FORCAR="$FORCAR" -e DADOS="$DADOS" app node --input-type=module </dev/null -e '
           import { createHmac } from "node:crypto";
           const k = createHmac("sha256", process.env.AUTH_SECRET).update("rotas-internas").digest("hex");
-          const r = await fetch("http://localhost:3000/api/interno/magalu-login?etapa=pedir&forcar=" + process.env.FORCAR, { method: "POST", headers: { "x-chave-interna": k } });
+          const r = await fetch("http://localhost:3000/api/interno/magalu-login?etapa=" + process.env.ETAPA + "&forcar=" + process.env.FORCAR, { method: "POST", headers: { "x-chave-interna": k, "content-type": "application/json" }, body: Buffer.from(process.env.DADOS, "base64").toString() || "{}" });
           process.stdout.write(await r.text());
           '
           REMOTO
-          } | vm )
-          n=$(jq '.contas | length' <<<"$pedidos")
-          echo "Contas Magalu para renovar agora: $n"
-          for i in $(seq 0 $((n - 1))); do
-            id=$(jq -r ".contas[$i].id" <<<"$pedidos")
-            marca=$(jq -r ".contas[$i].marca" <<<"$pedidos")
-            resp=$(jq -r ".contas[$i].corpo" <<<"$pedidos" | curl -s -m 30 -w '\n%{http_code}' -X POST https://id.magalu.com/oauth/token \
-              -H 'Content-Type: application/x-www-form-urlencoded' -H 'Accept: application/json' --data-binary @- || printf '\n000')
-            status=${resp##*$'\n'}
-            dados=$(jq -cn --argjson id "$id" --arg marca "$marca" --argjson status "$status" --arg resposta "${resp%$'\n'*}" '{id:$id,marca:$marca,status:$status,resposta:$resposta}' | base64 -w0)
-            { echo "DADOS=$dados"; cat <<'REMOTO'
-          cd /opt/arvirtual-app
-          docker compose exec -T -e DADOS="$DADOS" app node --input-type=module </dev/null -e '
-          import { createHmac } from "node:crypto";
-          const k = createHmac("sha256", process.env.AUTH_SECRET).update("rotas-internas").digest("hex");
-          const r = await fetch("http://localhost:3000/api/interno/magalu-login?etapa=guardar", { method: "POST", headers: { "x-chave-interna": k, "content-type": "application/json" }, body: Buffer.from(process.env.DADOS, "base64").toString() });
-          console.log(await r.text());
-          '
-          REMOTO
             } | vm
+          }
+          # Envia um corpo ao id.magalu.com. $1 = content-type. Saída: resposta, nova linha, status.
+          magalu() { curl -s -m 30 -w '\n%{http_code}' -X POST https://id.magalu.com/oauth/token -H "Content-Type: $1" -H 'Accept: application/json' --data-binary @- || printf '\n000'; }
+          devolver() { # $1 = etapa, $2 = resposta+status, $3 = json extra
+            local status=${2##*$'\n'}
+            jq -cn --argjson extra "$3" --argjson status "$status" --arg resposta "${2%$'\n'*}" '$extra + {status:$status,resposta:$resposta}' | interno "$1"
+            echo
+          }
+          fim=$(( $(date +%s) + ESPERAR * 60 ))
+          primeira=1
+          while :; do
+            pedidos=$(printf '' | interno pedir)
+            if [ "$(jq '.codigo != null' <<<"$pedidos")" = true ]; then
+              echo "Reconexão do Magalu pendente: concluindo"
+              resp=$(jq -r '.codigo.corpo' <<<"$pedidos" | magalu application/json)
+              devolver guardar-codigo "$resp" "$(jq -c '{marca:.codigo.marca}' <<<"$pedidos")"
+              break
+            fi
+            if [ "$primeira" = 1 ]; then
+              n=$(jq '.contas | length' <<<"$pedidos")
+              echo "Contas Magalu para renovar agora: $n"
+              for i in $(seq 0 $((n - 1))); do
+                resp=$(jq -r ".contas[$i].corpo" <<<"$pedidos" | magalu application/x-www-form-urlencoded)
+                devolver guardar "$resp" "$(jq -c ".contas[$i] | {id, marca}" <<<"$pedidos")"
+              done
+              primeira=0
+            fi
+            [ "$(date +%s)" -lt "$fim" ] || break
+            sleep 10
           done

@@ -38,6 +38,25 @@ const g = globalThis as typeof globalThis & { __renovacoes?: Map<number, Promise
 const renovacoes = (g.__renovacoes ??= new Map());
 const pausas = (g.__pausasLogin ??= new Map<number, Pausa>());
 
+/** Grava (ou atualiza) a conta recém-autorizada e importa o histórico de pedidos em segundo plano. */
+export async function guardarContaConectada(marketplace: Marketplace, conta: Awaited<ReturnType<MarketplaceAdapter["conectar"]>>) {
+  const valores = {
+    nome: conta.nome,
+    accessTokenEnc: encrypt(conta.accessToken),
+    refreshTokenEnc: encrypt(conta.refreshToken),
+    expiraEm: conta.expiraEm,
+    dados: conta.dados ?? null,
+  };
+  const [salva] = await db
+    .insert(contasMarketplace)
+    .values({ marketplace, idExterno: conta.idExterno, ...valores })
+    .onConflictDoUpdate({ target: [contasMarketplace.marketplace, contasMarketplace.idExterno], set: valores })
+    .returning({ id: contasMarketplace.id });
+  pausas.delete(salva!.id);
+  void sincronizarPedidos({ tipo: "periodo", desde: new Date(Date.now() - 730 * 86400_000), contas: [salva!.id] }).catch(() => undefined);
+  return salva!.id;
+}
+
 /** A renovação deu certo por fora (GitHub Actions): libera a conta da pausa. */
 export function liberarRenovacao(id: number) {
   pausas.delete(id);
