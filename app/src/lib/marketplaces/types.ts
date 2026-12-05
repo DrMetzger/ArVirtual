@@ -222,7 +222,17 @@ export interface MarketplaceAdapter {
   atualizar(conta: ContaComToken, idExterno: string, mudancas: MudancasAnuncio): Promise<ResultadoAtualizacao>;
 }
 
-export class MarketplaceError extends Error {}
+export class MarketplaceError extends Error {
+  constructor(
+    mensagem: string,
+    /** Status HTTP da resposta, quando veio de uma. */
+    readonly status?: number,
+    /** A barreira de rede do site (página HTML "Access Denied") recusou o servidor, antes da API. */
+    readonly bloqueioDeRede = false,
+  ) {
+    super(mensagem);
+  }
+}
 
 /** A plataforma aceitou o cadastro mas ainda está criando (ex.: Magalu): o ERP termina sozinho depois. */
 export class PublicacaoPendente extends Error {
@@ -256,7 +266,18 @@ export async function lerResposta<T>(res: Response, origem: string): Promise<T> 
         ? b.detail
         : "";
     const msg = [b?.message, b?.error_description, b?.error, causas, detalhe].filter(Boolean).join(" · ");
-    throw new MarketplaceError(`${origem} (${res.status}): ${msg || text.slice(0, 300)}`);
+    // Página HTML no lugar do JSON: é a barreira de rede do site (ex.: Akamai "Access Denied"), não a API.
+    if (!msg && /<\s*(html|head|body|title)\b/i.test(text)) {
+      const negado = /access denied|forbidden|permission/i.test(text) || res.status === 403;
+      throw new MarketplaceError(
+        negado
+          ? `${origem} bloqueou o acesso do servidor do ERP (${res.status}, bloqueio de rede do lado deles, não é erro do cadastro)`
+          : `${origem} respondeu com uma página de erro (${res.status}); o ERP tenta de novo sozinho`,
+        res.status,
+        negado,
+      );
+    }
+    throw new MarketplaceError(`${origem} (${res.status}): ${msg || text.slice(0, 300)}`, res.status);
   }
   return body as T;
 }
