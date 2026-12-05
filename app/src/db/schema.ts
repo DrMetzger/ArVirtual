@@ -443,6 +443,9 @@ export const contasMarketplace = pgTable(
     expiraEm: timestamp("expira_em", { withTimezone: true }),
     dados: jsonb("dados"),
     ultimaSincronizacao: timestamp("ultima_sincronizacao", { withTimezone: true }),
+    /** Conexão: "" (ok), "instavel" (o login do marketplace recusa o servidor; volta sozinho) ou "reconectar" (autorização vencida). */
+    situacao: text("situacao").notNull().default(""),
+    situacaoEm: timestamp("situacao_em", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [uniqueIndex("contas_marketplace_ext_idx").on(t.marketplace, t.idExterno)],

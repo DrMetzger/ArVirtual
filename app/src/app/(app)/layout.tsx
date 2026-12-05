@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { AvisoConexoes } from "@/components/aviso-conexoes";
 import { Sidebar } from "@/components/sidebar";
 import { RegistrarAparelho } from "@/components/registrar-aparelho";
 import { TabelasResponsivas } from "@/components/tabelas-responsivas";
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <TabelasResponsivas />
       <RegistrarAparelho />
       <Sidebar usuario={{ nome: user.nome, papel: user.papel, iniciais }} recolhidoInicial={recolhido} appAndroid={app?.versao}>
+        <AvisoConexoes />
         {children}
       </Sidebar>
     </div>

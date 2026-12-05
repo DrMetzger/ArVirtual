@@ -302,6 +302,13 @@
       "when": 1795466745874,
       "tag": "0042_remove_thingiverse",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796482249974,
+      "tag": "0043_situacao_conexao",
+      "breakpoints": true
     }
   ]
 }

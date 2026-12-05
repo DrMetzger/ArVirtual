@@ -1,5 +1,6 @@
 "use server";
 
+import { aguardandoConexao } from "@/lib/marketplaces/conexao";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -84,6 +85,8 @@ export async function sincronizarNotaMagalu(id: number) {
   const q =
     envio === "enviada"
       ? `ok=${encodeURIComponent("Nota sincronizada: o pedido no Magalu está com a NF-e emitida aqui.")}`
+      : aguardandoConexao(envio)
+        ? `ok=${encodeURIComponent("A conexão com o Magalu está pendente: a nota vai sozinha assim que ela voltar.")}`
       : `erro=${encodeURIComponent(envio ? `O Magalu não aceitou a nota: ${envio}` : "Este pedido ainda não tem NF-e autorizada no ERP.")}`;
   revalidatePath(`/pedidos/${id}`);
   redirect(`/pedidos/${id}?${q}`);
