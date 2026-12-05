@@ -38,6 +38,11 @@ const g = globalThis as typeof globalThis & { __renovacoes?: Map<number, Promise
 const renovacoes = (g.__renovacoes ??= new Map());
 const pausas = (g.__pausasLogin ??= new Map<number, Pausa>());
 
+/** A renovação deu certo por fora (GitHub Actions): libera a conta da pausa. */
+export function liberarRenovacao(id: number) {
+  pausas.delete(id);
+}
+
 async function renovarSemInsistir(conta: ContaMarketplace, base: ContaComToken) {
   const pausa = pausas.get(conta.id);
   if (pausa && pausa.ate > Date.now()) throw pausa.erro;
