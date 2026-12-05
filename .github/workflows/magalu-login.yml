@@ -65,7 +65,11 @@ jobs:
           fim=$(( $(date +%s) + ESPERAR * 60 ))
           primeira=1
           while :; do
-            pedidos=$(printf '' | interno pedir)
+            # O ERP pode estar reiniciando (atualização): tenta de novo em vez de parar.
+            if ! pedidos=$(printf '' | interno pedir 2>/dev/null) || ! jq -e .contas >/dev/null 2>&1 <<<"$pedidos"; then
+              [ "$(date +%s)" -lt "$fim" ] || { echo "ERP indisponível agora; fica para a próxima rodada"; break; }
+              sleep 10; continue
+            fi
             if [ "$(jq '.codigo != null' <<<"$pedidos")" = true ]; then
               echo "Reconexão do Magalu pendente: concluindo"
               resp=$(jq -r '.codigo.corpo' <<<"$pedidos" | magalu application/json)
