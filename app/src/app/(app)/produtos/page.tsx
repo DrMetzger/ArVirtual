@@ -53,6 +53,13 @@ export const metadata: Metadata = { title: "Produtos" };
 
 const COOKIE_VISTA = "arv_produtos_vista";
 
+type Tamanho = "pequeno" | "medio" | "grande";
+const COLUNAS: Record<Tamanho, string> = {
+  pequeno: "grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8",
+  medio: "grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6",
+  grande: "grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4",
+};
+
 export default async function ProdutosPage({
   searchParams,
 }: {
@@ -70,6 +77,10 @@ export default async function ProdutosPage({
       : (await cookies()).get(COOKIE_VISTA)?.value === "grade"
         ? "grade"
         : "cards";
+  // Tamanho dos cards: pequeno (só foto, nome e preço), médio (sem o painel de rentabilidade) ou grande (tudo).
+  const tamCookie = (await cookies()).get("arv_produtos_tamanho")?.value;
+  const tamanho: Tamanho =
+    tamCookie === "pequeno" || tamCookie === "grande" ? tamCookie : "medio";
   const lista = await db
     .select({
       id: produtos.id,
@@ -254,8 +265,8 @@ export default async function ProdutosPage({
           </>
         }
       />
-      <div className="mb-6 flex gap-3">
-        <form className="relative flex-1">
+      <div className="mb-6 flex flex-wrap gap-3">
+        <form className="relative min-w-[14rem] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input
             name="q"
@@ -290,6 +301,36 @@ export default async function ProdutosPage({
             </Link>
           ))}
         </div>
+        {vista === "cards" ? (
+          <div
+            className="flex rounded-xl border border-border bg-surface p-1"
+            title="Tamanho dos cards"
+          >
+            {(
+              [
+                ["pequeno", "P", "Pequeno: foto, nome e preço"],
+                ["medio", "M", "Médio: sem o painel de vendas"],
+                ["grande", "G", "Grande: todos os detalhes"],
+              ] as const
+            ).map(([t, letra, dica]) => (
+              <Link
+                key={t}
+                prefetch={false}
+                href={`/produtos/vista?t=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}${cat ? `&cat=${cat}` : ""}`}
+                title={dica}
+                aria-label={dica}
+                className={cn(
+                  "grid h-8 w-8 place-items-center rounded-lg text-xs font-bold transition",
+                  tamanho === t
+                    ? "bg-primary text-primary-fg"
+                    : "text-muted hover:text-foreground",
+                )}
+              >
+                {letra}
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </div>
       {/* Filtro por categoria (quebra linha: sem rolagem lateral). */}
       <div className="mb-6 flex flex-wrap gap-2">
@@ -463,7 +504,7 @@ export default async function ProdutosPage({
                   {sec.itens.length} produto(s)
                 </span>
               </h2>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className={cn("grid", COLUNAS[tamanho])}>
                 {sec.itens.map((p) => (
                   <Link key={p.id} href={`/produtos/${p.id}`} className="group">
                     <Card className="h-full overflow-hidden transition group-hover:-translate-y-1 group-hover:border-gold">
@@ -499,46 +540,62 @@ export default async function ProdutosPage({
                           />
                         ) : null}
                       </div>
-                      {/* Preço, preços por plataforma e estoque em linhas próprias: nada é espremido em cartão estreito (celular). */}
-                      <div className="grid min-w-0 gap-1 p-3 sm:p-4">
-                        <p className="truncate font-mono text-[11px] text-muted sm:text-xs">
-                          {p.sku}
-                        </p>
-                        <p className="line-clamp-2 text-sm font-semibold sm:text-base">
-                          {p.nome}
-                        </p>
-                        <p className="mt-1 text-base font-extrabold text-primary sm:text-lg">
-                          {formatBRL(p.preco)}
-                        </p>
-                        {p.anuncios.length ? (
-                          <PainelRentabilidade
-                            canais={p.anuncios}
-                            desempenho={desempenho.get(p.id) ?? {}}
-                            precos={p.precosCanal}
-                            padrao={p.preco}
-                            custo={p.custo}
-                            desde={anunciadoDesde.get(p.id)}
-                          />
-                        ) : (
-                          <PrecosPlataforma
-                            precos={p.precosCanal}
-                            padrao={p.preco}
-                          />
-                        )}
-                        <p className="flex flex-wrap gap-x-2 text-[11px] text-muted sm:text-xs">
-                          {p.custo ? (
-                            <span>custo {formatBRL(p.custo)}</span>
-                          ) : null}
-                          {p.material ? <span>{p.material}</span> : null}
-                          <span
-                            className={
-                              p.estoque <= 0 ? "font-semibold text-red" : ""
-                            }
+                      {tamanho === "pequeno" ? (
+                        <div className="grid min-w-0 gap-0.5 p-2">
+                          <p
+                            className="truncate text-xs font-semibold"
+                            title={p.nome}
                           >
-                            {p.estoque} em estoque
-                          </span>
-                        </p>
-                      </div>
+                            {p.nome}
+                          </p>
+                          <p className="text-sm font-extrabold text-primary">
+                            {formatBRL(p.preco)}
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          {/* Preço, preços por plataforma e estoque em linhas próprias: nada é espremido em cartão estreito (celular). */}
+                          <div className="grid min-w-0 gap-1 p-3 sm:p-4">
+                            <p className="truncate font-mono text-[11px] text-muted sm:text-xs">
+                              {p.sku}
+                            </p>
+                            <p className="line-clamp-2 text-sm font-semibold sm:text-base">
+                              {p.nome}
+                            </p>
+                            <p className="mt-1 text-base font-extrabold text-primary sm:text-lg">
+                              {formatBRL(p.preco)}
+                            </p>
+                            {p.anuncios.length && tamanho === "grande" ? (
+                              <PainelRentabilidade
+                                canais={p.anuncios}
+                                desempenho={desempenho.get(p.id) ?? {}}
+                                precos={p.precosCanal}
+                                padrao={p.preco}
+                                custo={p.custo}
+                                desde={anunciadoDesde.get(p.id)}
+                              />
+                            ) : (
+                              <PrecosPlataforma
+                                precos={p.precosCanal}
+                                padrao={p.preco}
+                              />
+                            )}
+                            <p className="flex flex-wrap gap-x-2 text-[11px] text-muted sm:text-xs">
+                              {p.custo ? (
+                                <span>custo {formatBRL(p.custo)}</span>
+                              ) : null}
+                              {p.material ? <span>{p.material}</span> : null}
+                              <span
+                                className={
+                                  p.estoque <= 0 ? "font-semibold text-red" : ""
+                                }
+                              >
+                                {p.estoque} em estoque
+                              </span>
+                            </p>
+                          </div>
+                        </>
+                      )}
                     </Card>
                   </Link>
                 ))}
