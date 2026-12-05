@@ -1,0 +1,34 @@
+name: Diagnóstico Magalu login
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-magalu.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - name: Login Magalu a partir da VM
+        run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -p ${{ secrets.VM_PORT || '22' }} -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          echo "== host, sem credenciais (400 = liberado, 403 = bloqueado)"
+          for ua in "node" "Mozilla/5.0 (X11; Linux x86_64)" "ArVirtual-ERP/1.0"; do
+            echo "$ua: $(curl -s -o /dev/null -w '%{http_code}' -A "$ua" -X POST https://id.magalu.com/oauth/token -H 'Content-Type: application/x-www-form-urlencoded' -d grant_type=refresh_token)"
+          done
+          echo "GET id.magalu.com: $(curl -s -o /dev/null -w '%{http_code}' https://id.magalu.com/)"
+          echo "GET api.magalu.com: $(curl -s -o /dev/null -w '%{http_code}' https://api.magalu.com/seller/v1/portfolios/skus)"
+          echo "IPv6? $(curl -6 -s -o /dev/null -w '%{http_code}' -m 10 -X POST https://id.magalu.com/oauth/token -d grant_type=refresh_token || echo sem)"
+          cd /opt/arvirtual-app
+          echo "== erros 403 do Magalu nos logs (24h): $(docker compose logs --since 24h app 2>&1 | grep -c 'Magalu (403)')"
+          echo "== primeiros/últimos horários:"; docker compose logs --since 72h -t app 2>&1 | grep 'Magalu (403)' | sed -n '1p;$p' | cut -c1-60
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          const r = await fetch("https://id.magalu.com/oauth/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token" });
+          console.log("container node fetch:", r.status);
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          const c = await pg`select id, ativo, expira_em, atualizado_em from contas_marketplace where marketplace = ${"magalu"}`.catch((e) => e.message);
+          console.log("contas:", JSON.stringify(c), "agora", new Date().toISOString());
+          await pg.end();
+          '
+          REMOTO
