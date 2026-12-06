@@ -1,0 +1,24 @@
+name: Diagnóstico Magalu login
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-magalu.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          echo "VM -> id.magalu.com: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://id.magalu.com/oauth/token -d grant_type=refresh_token)"
+          cd /opt/arvirtual-app
+          echo "== logs (sem HTML) com conexão/magalu-concluir/callback, 30h"
+          docker compose logs --since 30h -t app 2>&1 | grep -iE "conex|concluir|callback|magalu" | sed -E 's/<[^>]*>//g' | cut -c1-220 | awk '{k=substr($0,40)} !s[k]++' | tail -25
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          console.log(JSON.stringify(await pg`select id, nome, situacao, situacao_em, expira_em, atualizado_em from contas_marketplace where marketplace = ${"magalu"}`));
+          await pg.end();
+          '
+          REMOTO
