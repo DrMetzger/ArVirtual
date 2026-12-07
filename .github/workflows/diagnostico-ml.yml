@@ -1,0 +1,39 @@
+name: Diagnóstico ML anúncios
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-ml.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          cd /opt/arvirtual-app
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          import { createHash, createDecipheriv } from "node:crypto";
+          const key = createHash("sha256").update(process.env.ENCRYPTION_KEY).digest();
+          const dec = (p) => { const [, iv, tag, d] = p.split(":"); const c = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64")); c.setAuthTag(Buffer.from(tag, "base64")); return Buffer.concat([c.update(Buffer.from(d, "base64")), c.final()]).toString(); };
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          const contas = await pg`select id, id_externo, access_token_enc, expira_em from contas_marketplace where marketplace = ${"mercadolivre"}`;
+          for (const c of contas) {
+            const t = dec(c.access_token_enc);
+            const h = { Authorization: "Bearer " + t };
+            const st = async (nome, url) => { const r = await fetch("https://api.mercadolibre.com" + url, { headers: h }); const x = await r.text(); console.log(c.id, nome, r.status, r.ok ? "" : x.slice(0, 160)); return r.ok ? JSON.parse(x) : null; };
+            console.log("conta", c.id, "expira", c.expira_em);
+            await st("scan", `/users/${c.id_externo}/items/search?search_type=scan&limit=5`);
+            const s = await st("search", `/users/${c.id_externo}/items/search?limit=5`);
+            await st("search status", `/users/${c.id_externo}/items/search?status=active&limit=5`);
+            const id = s?.results?.[0];
+            if (id) {
+              await st("multiget attrs", `/items?ids=${id}&attributes=id,status`);
+              await st("multiget", `/items?ids=${id}`);
+              await st("item", `/items/${id}`);
+            }
+          }
+          await pg.end();
+          '
+          REMOTO
