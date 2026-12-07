@@ -244,6 +244,20 @@ export class PublicacaoPendente extends Error {
   }
 }
 
+// Mensagens em inglês mais comuns das plataformas, em português para quem usa o ERP.
+const TRADUCOES: [RegExp, string][] = [
+  [/resource ?deprecated|no longer allowed to consume this resource/i, "a plataforma desativou esta consulta para o app; o ERP usa outro caminho na próxima tentativa"],
+  [/invalid[_ ]token|expired[_ ]token|token (has )?expired|invalid access token/i, "o acesso à conta venceu; o ERP renova sozinho"],
+  [/too many requests|rate limit|429/i, "muitas consultas seguidas; o ERP tenta de novo em instantes"],
+  [/internal server error|service unavailable|bad gateway|gateway time-?out/i, "a plataforma está instável agora; o ERP tenta de novo sozinho"],
+];
+export function traduzir(msg: string) {
+  // Erros de validação do cadastro (campo, título, atributo) ficam como vieram: o ERP decide por eles.
+  if (/invalid_grant|family_name|title|attribute|field/i.test(msg)) return msg;
+  const t = TRADUCOES.find(([re]) => re.test(msg));
+  return t ? t[1] : msg;
+}
+
 export async function lerResposta<T>(res: Response, origem: string): Promise<T> {
   const text = await res.text();
   let body: unknown = text;
@@ -277,7 +291,7 @@ export async function lerResposta<T>(res: Response, origem: string): Promise<T> 
         negado,
       );
     }
-    throw new MarketplaceError(`${origem} (${res.status}): ${msg || text.slice(0, 300)}`, res.status);
+    throw new MarketplaceError(`${origem} (${res.status}): ${traduzir(msg || text.slice(0, 300))}`, res.status);
   }
   return body as T;
 }
