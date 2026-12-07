@@ -94,11 +94,22 @@ async function detalhesItens(conta: ContaComToken, ids: string[]) {
   for (let i = 0; i < ids.length; i += 20) {
     const lote = ids.slice(i, i + 20).join(",");
     const q = new URLSearchParams({ ids: lote, attributes: "id,title,price,permalink,status,thumbnail,seller_custom_field,attributes" });
-    // O ML às vezes recusa o "attributes" (403 ResourceDeprecated): pede o anúncio completo.
-    const r = await api<{ code: number; body: Item }[]>(`/items?${q}`, conta.accessToken).catch((e) => {
-      if (!recusado(e)) throw e;
-      return api<{ code: number; body: Item }[]>(`/items?${new URLSearchParams({ ids: lote })}`, conta.accessToken);
-    });
+    // O ML às vezes recusa a consulta em lote (403 ResourceDeprecated, com ou sem "attributes"):
+    // tenta sem o filtro e, se recusar de novo, busca anúncio por anúncio (/items/{id} segue liberado).
+    const r = await api<{ code: number; body: Item }[]>(`/items?${q}`, conta.accessToken)
+      .catch((e) => {
+        if (!recusado(e)) throw e;
+        return api<{ code: number; body: Item }[]>(`/items?${new URLSearchParams({ ids: lote })}`, conta.accessToken);
+      })
+      .catch(async (e) => {
+        if (!recusado(e)) throw e;
+        const um = [];
+        for (const id of ids.slice(i, i + 20)) {
+          const body = await api<Item>(`/items/${id}`, conta.accessToken).catch((x: Error) => (recusado(x) ? null : Promise.reject(x)));
+          if (body) um.push({ code: 200, body });
+        }
+        return um;
+      });
     for (const { code, body: it } of r) {
       if (code !== 200 || it.status === "closed") continue;
       lista.push({
