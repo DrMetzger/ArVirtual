@@ -1,0 +1,24 @@
+name: Diagnóstico Magalu login
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-magalu.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          echo "VM -> id.magalu.com: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://id.magalu.com/oauth/token -d grant_type=refresh_token)"
+          echo "IPs da VM: v4 $(ip -4 addr show scope global | grep -c inet) v6 $(ip -6 addr show scope global | grep -c inet6)"
+          cd /opt/arvirtual-app
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          console.log(JSON.stringify(await pg`select id, situacao, situacao_em, expira_em, atualizado_em from contas_marketplace where marketplace = ${"magalu"}`));
+          console.log(JSON.stringify(await pg`select count(*) as aparelhos, max(visto_em) as ultimo from aparelhos`.catch(e=>e.message)));
+          await pg.end();
+          '
+          REMOTO
