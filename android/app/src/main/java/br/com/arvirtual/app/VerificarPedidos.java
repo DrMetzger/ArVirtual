@@ -33,6 +33,8 @@ public class VerificarPedidos extends JobService {
     static final String CANAL = "pedidos";
     private static final int JOB = 1;
     private static final String URL_NOVIDADES = "https://app.arvirtual.com.br/api/aparelhos/novidades";
+    private static final String URL_MAGALU_ERP = "https://app.arvirtual.com.br/api/aparelhos/magalu";
+    private static final String URL_LOGIN_MAGALU = "https://id.magalu.com/oauth/token";
 
     /** Agenda a verificação periódica (mantida depois de reiniciar o celular). */
     static void agendar(Context ctx) {
@@ -100,6 +102,7 @@ public class VerificarPedidos extends JobService {
         }
         if (con.getResponseCode() != 200) return; // sem login (401) ou aparelho bloqueado (403)
         JSONObject r = new JSONObject(ler(con.getInputStream()));
+        renovarMagalu(ctx, r.optJSONArray("magalu"), cookie);
         Aparelho.prefs(ctx).edit().putLong("desde", r.optLong("agora", System.currentTimeMillis())).apply();
         if (desde == 0 || !podeNotificar) return; // primeira rodada só marca a hora (não avisa pedido antigo)
 
@@ -137,6 +140,53 @@ public class VerificarPedidos extends JobService {
                 .setShowWhen(true);
         if (Build.VERSION.SDK_INT < 26) n.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         nm.notify(id, n.build());
+    }
+
+    /**
+     * O login do Magalu (id.magalu.com) recusa o servidor do ERP: quando o acesso está perto de vencer, o ERP manda
+     * o pedido de renovação pronto e o celular o envia ao Magalu pela própria internet, devolvendo a resposta ao ERP.
+     * Nada é guardado no celular.
+     */
+    private static void renovarMagalu(Context ctx, JSONArray pedidos, String cookie) {
+        for (int i = 0; pedidos != null && i < pedidos.length(); i++) {
+            try {
+                JSONObject p = pedidos.getJSONObject(i);
+                HttpURLConnection m = (HttpURLConnection) new URL(URL_LOGIN_MAGALU).openConnection();
+                m.setRequestMethod("POST");
+                m.setConnectTimeout(20000);
+                m.setReadTimeout(30000);
+                m.setDoOutput(true);
+                m.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+                m.setRequestProperty("Accept", "application/json");
+                try (OutputStream out = m.getOutputStream()) {
+                    out.write(p.getString("corpo").getBytes(StandardCharsets.UTF_8));
+                }
+                int status = m.getResponseCode();
+                InputStream in = status >= 400 ? m.getErrorStream() : m.getInputStream();
+                String resposta = in == null ? "" : ler(in);
+
+                JSONObject volta = new JSONObject();
+                volta.put("aparelho", Aparelho.id(ctx));
+                volta.put("id", p.getInt("id"));
+                volta.put("marca", p.getString("marca"));
+                volta.put("status", status);
+                volta.put("resposta", resposta);
+                HttpURLConnection e = (HttpURLConnection) new URL(URL_MAGALU_ERP).openConnection();
+                e.setRequestMethod("POST");
+                e.setConnectTimeout(20000);
+                e.setReadTimeout(30000);
+                e.setDoOutput(true);
+                e.setRequestProperty("Content-Type", "application/json");
+                e.setRequestProperty("User-Agent", "ArVirtualApp/" + BuildConfig.VERSION_NAME + " aparelho/" + Aparelho.id(ctx));
+                if (cookie != null) e.setRequestProperty("Cookie", cookie);
+                try (OutputStream out = e.getOutputStream()) {
+                    out.write(volta.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                e.getResponseCode();
+            } catch (Exception ignorado) {
+                // sem internet: o ERP pede de novo na próxima rodada
+            }
+        }
     }
 
     private static String ler(InputStream in) throws Exception {

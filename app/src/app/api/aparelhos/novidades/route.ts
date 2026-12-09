@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { aparelhoBloqueado, registrarAparelho, type InfoAparelho } from "@/lib/aparelhos";
 import { avisosPedidos, pedidosNovos, retirarAvisoTeste } from "@/lib/aparelhos-pedidos";
+import { pedidosRenovacao } from "@/lib/marketplaces/magalu-login";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
 /**
@@ -41,5 +42,7 @@ export async function POST(req: Request) {
       pedidos = await buscar();
     }
   }
-  return Response.json({ agora: pedidos.length ? Date.now() : agora, pedidos });
+  // Renovação do acesso ao Magalu pela internet do celular (o login do Magalu recusa o servidor do ERP).
+  const magalu = sessao.papel === "admin" ? await pedidosRenovacao().catch(() => []) : [];
+  return Response.json({ agora: pedidos.length ? Date.now() : agora, pedidos, magalu });
 }
