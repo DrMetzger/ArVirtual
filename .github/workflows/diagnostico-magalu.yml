@@ -13,14 +13,10 @@ jobs:
           sudo apt-get install -y -qq sshpass >/dev/null
           sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
           cd /opt/arvirtual-app
-          echo "== logs conexão (48h)"
-          docker compose logs --since 48h -t app 2>&1 | grep -iE "\[conex|magalu-(renovar|concluir)|api/aparelhos/magalu|invalid_grant" | sed -E 's/<[^>]*>//g' | cut -c1-200 | tail -20
-          echo "== requisições (proxy) a rotas de reconexão/renovação, 48h"
-          for c in $(docker ps --format '{{.Names}}' | grep -iE "caddy|nginx|proxy|traefik"); do docker logs --since 48h $c 2>&1 | grep -oE '"(GET|POST) /api/(marketplaces/magalu[^ "?]*|aparelhos/magalu|marketplaces/magalu/(conectar|callback))[^"]*" [0-9]{3}|"uri":"/api/(marketplaces/magalu[^"?]*|aparelhos/magalu)[^"]*"' | sed -E 's/code=[^& "]*/code=***/; s/state=[^& "]*/state=***/' | sort | uniq -c | head -20; done
           docker compose exec -T app node --input-type=module </dev/null -e '
           const pg = (await import("postgres")).default(process.env.DATABASE_URL);
           console.log(JSON.stringify(await pg`select id, situacao, situacao_em, expira_em, atualizado_em, criado_em from contas_marketplace where marketplace = ${"magalu"}`));
-          console.log(JSON.stringify(await pg`select column_name from information_schema.columns where table_name = ${"aparelhos"}`.then(r=>r.map(x=>x.column_name))));
+          console.log(JSON.stringify(await pg`select modelo, versao_app, ultimo_acesso, notificacoes, bloqueado from aparelhos order by ultimo_acesso desc nulls last limit 4`));
           await pg.end();
           '
           REMOTO
