@@ -11,10 +11,10 @@ async function admin() {
 
 export async function GET() {
   if (!(await admin())) return Response.json({ contas: [] }, { status: 403 });
-  return Response.json({ contas: await pedidosRenovacao() }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ contas: await pedidosRenovacao("uma tela do ERP") }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
   if (!(await admin())) return Response.json({ erro: "Não autorizado" }, { status: 403 });
-  return Response.json(await guardarRenovacao(await req.json()));
+  return Response.json(await guardarRenovacao(await req.json(), "uma tela do ERP"));
 }

@@ -10,5 +10,5 @@ export async function POST(req: Request) {
   if (corpo.aparelho && (await aparelhoBloqueado(corpo.aparelho))) return Response.json({ erro: "Aparelho bloqueado." }, { status: 403 });
   const sessao = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (sessao?.papel !== "admin") return Response.json({ erro: "Não autorizado" }, { status: 401 });
-  return Response.json(await guardarRenovacao(corpo));
+  return Response.json(await guardarRenovacao(corpo, "o app do celular"));
 }

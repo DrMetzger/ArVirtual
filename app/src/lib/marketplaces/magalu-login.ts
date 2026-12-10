@@ -49,15 +49,15 @@ export async function concluirCodigo(b: { marca: string; status: number; respost
 // ── Renovação do acesso por fora da VM ─────────────────────────────────────────────────────────────────────
 // Quem renova: o app Android (a cada 15 min, pela internet do celular), qualquer tela do ERP aberta por um
 // administrador e o workflow "Login do Magalu". O ERP entrega o corpo pronto, quem renova envia ao id.magalu.com
-// e devolve a resposta. Uma renovação por vez (reserva de 2 min): o mesmo refresh token usado duas vezes
-// pode derrubar a conexão.
+// e devolve a resposta. Uma renovação por vez (reserva de 15 min, o tempo de um celular em economia de energia
+// terminar): o mesmo refresh token usado duas vezes derruba a conexão (o Magalu cancela a autorização).
 const ANTECEDENCIA = 100 * 60_000;
 const h = globalThis as typeof globalThis & { __reservaMagalu?: Map<number, number> };
 const reservas = (h.__reservaMagalu ??= new Map());
 
 export type PedidoRenovacao = { id: number; marca: string; corpo: string };
 
-export async function pedidosRenovacao(forcar = false): Promise<PedidoRenovacao[]> {
+export async function pedidosRenovacao(fonte: string, forcar = false): Promise<PedidoRenovacao[]> {
   const { db } = await import("@/db");
   const { contasMarketplace } = await import("@/db/schema");
   const { decrypt } = await import("@/lib/crypto");
@@ -69,24 +69,31 @@ export async function pedidosRenovacao(forcar = false): Promise<PedidoRenovacao[
     if (!c.refreshTokenEnc || c.situacao === "reconectar") continue;
     if (!forcar && (c.expiraEm?.getTime() ?? 0) - Date.now() > ANTECEDENCIA) continue;
     if ((reservas.get(c.id) ?? 0) > Date.now()) continue;
-    reservas.set(c.id, Date.now() + 2 * 60_000);
+    reservas.set(c.id, Date.now() + 15 * 60_000);
+    console.info(`[conexão] ${c.nome}: renovação do Magalu entregue para ${fonte}`);
     pedidos.push({ id: c.id, marca: marcaDe(c.refreshTokenEnc), corpo: await corpoRenovacao(decrypt(c.refreshTokenEnc)) });
   }
   return pedidos;
 }
 
 /** Resposta do id.magalu.com a uma renovação: grava os tokens novos (ou marca para reconectar). */
-export async function guardarRenovacao(b: { id: number; marca: string; status: number; resposta: string }) {
+export async function guardarRenovacao(b: { id: number; marca: string; status: number; resposta: string }, fonte: string) {
+  const r = await guardar(b);
+  console.info(`[conexão] renovação do Magalu por ${fonte}: ${"ok" in r ? "ok" : r.erro}`);
+  return r;
+}
+
+async function guardar(b: { id: number; marca: string; status: number; resposta: string }): Promise<{ conta: number; ok: true; expiraEm?: string } | { conta: number; erro: string }> {
   const { db } = await import("@/db");
   const { contasMarketplace } = await import("@/db/schema");
   const { encrypt } = await import("@/lib/crypto");
   const { and, eq } = await import("drizzle-orm");
   const { tokensDaRenovacao } = await import("./magalu");
   const { liberarRenovacao, marcarSituacao } = await import("./index");
-  reservas.delete(b.id);
   const c = await db.query.contasMarketplace.findFirst({ where: eq(contasMarketplace.id, Number(b.id)) });
   if (!c) return { conta: b.id, erro: "conta não encontrada" };
   if (marcaDe(c.refreshTokenEnc) !== b.marca) return { conta: c.id, erro: "o acesso já foi renovado por outro caminho" };
+  reservas.delete(c.id);
   let j: Record<string, unknown> = {};
   try {
     j = JSON.parse(b.resposta);
@@ -110,5 +117,5 @@ export async function guardarRenovacao(b: { id: number; marca: string; status: n
     .where(and(eq(contasMarketplace.id, c.id), eq(contasMarketplace.refreshTokenEnc, c.refreshTokenEnc)));
   liberarRenovacao(c.id);
   await marcarSituacao(c.id, "");
-  return { conta: c.id, ok: true, expiraEm: t.expiraEm?.toISOString() };
+  return { conta: c.id, ok: true as const, expiraEm: t.expiraEm?.toISOString() };
 }

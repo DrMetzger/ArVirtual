@@ -10,9 +10,9 @@ export async function POST(req: Request) {
   const etapa = u.searchParams.get("etapa");
   if (etapa === "pedir") {
     const p = await pedidoDoCodigo();
-    return Response.json({ contas: await pedidosRenovacao(u.searchParams.get("forcar") === "1"), codigo: p ? { marca: p.marca, corpo: p.corpo } : null });
+    return Response.json({ contas: await pedidosRenovacao("o GitHub", u.searchParams.get("forcar") === "1"), codigo: p ? { marca: p.marca, corpo: p.corpo } : null });
   }
   if (etapa === "guardar-codigo") return Response.json(await concluirCodigo(await req.json()));
-  if (etapa === "guardar") return Response.json(await guardarRenovacao(await req.json()));
+  if (etapa === "guardar") return Response.json(await guardarRenovacao(await req.json(), "o GitHub"));
   return Response.json({ erro: "etapa inválida" }, { status: 400 });
 }
