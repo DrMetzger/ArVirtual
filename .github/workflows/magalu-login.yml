@@ -4,9 +4,9 @@ name: Login do Magalu (renova o acesso fora da VM)
 # a partir do GitHub: pede à VM o corpo da renovação, envia ao id.magalu.com e devolve a resposta à VM.
 # Também conclui uma reconexão (código de autorização) que a VM não conseguiu trocar.
 # Nada sigiloso é impresso: o repositório é público e os logs também.
+# Sem agendamento: o GitHub atrasava horas e, rodando junto com o celular, usava o mesmo acesso duas vezes
+# (o Magalu cancela a autorização). Quem renova é o app do celular e as telas abertas do ERP; isto fica manual.
 on:
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       forcar:

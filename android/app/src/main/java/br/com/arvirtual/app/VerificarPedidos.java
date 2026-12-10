@@ -35,6 +35,7 @@ public class VerificarPedidos extends JobService {
     private static final String URL_NOVIDADES = "https://app.arvirtual.com.br/api/aparelhos/novidades";
     private static final String URL_MAGALU_ERP = "https://app.arvirtual.com.br/api/aparelhos/magalu";
     private static final String URL_LOGIN_MAGALU = "https://id.magalu.com/oauth/token";
+    private static final String PENDENTE_MAGALU = "magalu_pendente";
 
     /** Agenda a verificação periódica (mantida depois de reiniciar o celular). */
     static void agendar(Context ctx) {
@@ -88,6 +89,8 @@ public class VerificarPedidos extends JobService {
         corpo.put("desde", desde);
         if (esperar) corpo.put("esperar", true);
 
+        String cookieErp = CookieManager.getInstance().getCookie("https://app.arvirtual.com.br");
+        devolverMagalu(ctx, cookieErp);
         HttpURLConnection con = (HttpURLConnection) new URL(URL_NOVIDADES).openConnection();
         con.setRequestMethod("POST");
         con.setConnectTimeout(20000);
@@ -171,21 +174,35 @@ public class VerificarPedidos extends JobService {
                 volta.put("marca", p.getString("marca"));
                 volta.put("status", status);
                 volta.put("resposta", resposta);
-                HttpURLConnection e = (HttpURLConnection) new URL(URL_MAGALU_ERP).openConnection();
-                e.setRequestMethod("POST");
-                e.setConnectTimeout(20000);
-                e.setReadTimeout(30000);
-                e.setDoOutput(true);
-                e.setRequestProperty("Content-Type", "application/json");
-                e.setRequestProperty("User-Agent", "ArVirtualApp/" + BuildConfig.VERSION_NAME + " aparelho/" + Aparelho.id(ctx));
-                if (cookie != null) e.setRequestProperty("Cookie", cookie);
-                try (OutputStream out = e.getOutputStream()) {
-                    out.write(volta.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                e.getResponseCode();
+                // Guarda antes de devolver: se a internet cair agora, o acesso novo não se perde (vai na próxima rodada).
+                Aparelho.prefs(ctx).edit().putString(PENDENTE_MAGALU, volta.toString()).apply();
+                devolverMagalu(ctx, cookie);
             } catch (Exception ignorado) {
                 // sem internet: o ERP pede de novo na próxima rodada
             }
+        }
+    }
+
+    /** Entrega ao ERP a resposta do Magalu guardada; só apaga quando o ERP recebeu. */
+    private static void devolverMagalu(Context ctx, String cookie) {
+        String pendente = Aparelho.prefs(ctx).getString(PENDENTE_MAGALU, null);
+        if (pendente == null) return;
+        try {
+            HttpURLConnection e = (HttpURLConnection) new URL(URL_MAGALU_ERP).openConnection();
+            e.setRequestMethod("POST");
+            e.setConnectTimeout(20000);
+            e.setReadTimeout(30000);
+            e.setDoOutput(true);
+            e.setRequestProperty("Content-Type", "application/json");
+            e.setRequestProperty("User-Agent", "ArVirtualApp/" + BuildConfig.VERSION_NAME + " aparelho/" + Aparelho.id(ctx));
+            if (cookie != null) e.setRequestProperty("Cookie", cookie);
+            try (OutputStream out = e.getOutputStream()) {
+                out.write(pendente.getBytes(StandardCharsets.UTF_8));
+            }
+            int c = e.getResponseCode();
+            if (c >= 200 && c < 500) Aparelho.prefs(ctx).edit().remove(PENDENTE_MAGALU).apply();
+        } catch (Exception ignorado) {
+            // fica guardada para a próxima rodada
         }
     }
 
