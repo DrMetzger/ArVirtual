@@ -1,0 +1,25 @@
+name: Diagnóstico produtos preço zero
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-produtos.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          cd /opt/arvirtual-app
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          console.log("total", JSON.stringify(await pg`select count(*)::int n, count(*) filter (where preco = 0)::int zero from produtos`));
+          console.log("zero por tipo", JSON.stringify(await pg`select (pai_id is not null) variacao, tem_variacoes, exists(select 1 from anuncios a where a.produto_id = p.id) anunciado, count(*)::int n, min(criado_em) de, max(criado_em) ate from produtos p where preco = 0 group by 1,2,3`));
+          console.log("zero com estoque mexido/arquivos", JSON.stringify(await pg`select count(*) filter (where estoque <> 100 and estoque <> 0)::int estoque_dif, count(*) filter (where exists(select 1 from arquivos_produto f where f.produto_id = p.id))::int com_arquivos from produtos p where preco = 0 and pai_id is null`));
+          console.log("FKs para produtos", JSON.stringify(await pg`select conrelid::regclass::text tabela, confdeltype from pg_constraint where confrelid = ${"produtos"}::regclass and contype = ${"f"}`));
+          console.log("amostra", JSON.stringify((await pg`select sku, nome, custo, criado_em from produtos p where preco = 0 and pai_id is null order by criado_em desc limit 8`).map(x=>[x.sku,x.nome.slice(0,40),x.custo,x.criado_em])));
+          await pg.end();
+          '
+          REMOTO
