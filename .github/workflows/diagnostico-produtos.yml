@@ -15,11 +15,10 @@ jobs:
           cd /opt/arvirtual-app
           docker compose exec -T app node --input-type=module </dev/null -e '
           const pg = (await import("postgres")).default(process.env.DATABASE_URL);
-          console.log("total", JSON.stringify(await pg`select count(*)::int n, count(*) filter (where preco = 0)::int zero from produtos`));
-          console.log("zero por tipo", JSON.stringify(await pg`select (pai_id is not null) variacao, tem_variacoes, exists(select 1 from anuncios a where a.produto_id = p.id) anunciado, count(*)::int n, min(criado_em) de, max(criado_em) ate from produtos p where preco = 0 group by 1,2,3`));
-          console.log("zero com estoque mexido/arquivos", JSON.stringify(await pg`select count(*) filter (where estoque <> 100 and estoque <> 0)::int estoque_dif, count(*) filter (where exists(select 1 from arquivos_produto f where f.produto_id = p.id))::int com_arquivos from produtos p where preco = 0 and pai_id is null`));
-          console.log("FKs para produtos", JSON.stringify(await pg`select conrelid::regclass::text tabela, confdeltype from pg_constraint where confrelid = ${"produtos"}::regclass and contype = ${"f"}`));
-          console.log("amostra", JSON.stringify((await pg`select sku, nome, custo, criado_em from produtos p where preco = 0 and pai_id is null order by criado_em desc limit 8`).map(x=>[x.sku,x.nome.slice(0,40),x.custo,x.criado_em])));
+          const alvo = pg`preco = 0 and pai_id is null and tem_variacoes = false and not exists(select 1 from anuncios a where a.produto_id = produtos.id) and not exists(select 1 from arquivos_produto f where f.produto_id = produtos.id)`;
+          const apagados = await pg`delete from produtos where ${alvo} returning sku`;
+          console.log("apagados", apagados.length);
+          console.log("restam", JSON.stringify(await pg`select count(*)::int n, count(*) filter (where preco = 0)::int zero from produtos`));
           await pg.end();
           '
           REMOTO
