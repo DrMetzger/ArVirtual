@@ -43,6 +43,8 @@ export type EscolhaCadastro = {
   cores: { filamentoId: number | null; gramas: number }[];
   tempoMin: number;
   licencaPropria: boolean;
+  /** Cadastro automático (Plano da IA): sem preço calculado, não cadastra. */
+  automatico?: boolean;
 };
 
 export async function criarProdutoDoModelo(m: Modelo3d, e: EscolhaCadastro, origin: string): Promise<{ id: string; nome: string }> {
@@ -64,6 +66,8 @@ export async function criarProdutoDoModelo(m: Modelo3d, e: EscolhaCadastro, orig
   const pm = custo > 0 ? await precoDeMercado(m.titulo, custo, pp).catch((e: Error) => (console.warn(`[modelos3d] mercado: ${e.message}`), null)) : null;
   const precoCanal = (c: "mercadolivre" | "shopee" | "magalu" | "loja") => pm?.precos[c] ?? sugeridos.find((s) => s.canal === c)?.sugerido ?? 0;
   const preco = precoCanal("loja");
+  // Produto com preço zero não serve para analisar nem vender: o cadastro automático pula o modelo.
+  if (e.automatico && !(preco > 0)) throw new Error("sem preço: o ERP não conseguiu calcular o custo de impressão (peso/tempo do modelo)");
   // Medidas da caixa: a peça + 2 cm de folga (mínimo 5 cm); sem as medidas da peça ficam vazias e o anúncio fica
   // bloqueado até você preencher no produto.
   const medidasCm = m.medidasMm ? m.medidasMm.map((v) => Math.max(5, Math.ceil(v / 10) + 2)) : null;
@@ -203,7 +207,7 @@ async function cadastrarPeloLink(link: string, origin: string) {
     ? perfil.filamentos.map((f) => ({ filamentoId: maisParecido(f, fils), gramas: f.gramas }))
     : [{ filamentoId: maisParecido({ tipo: "PLA", cor: "#222222" }, fils), gramas: m.pesoEstimadoG ?? 0 }];
   const peso = perfil?.pesoG || m.pesoEstimadoG || 0;
-  return criarProdutoDoModelo(m, { perfilId: perfil?.id ?? null, cores, tempoMin: perfil?.tempoMin || tempoPeloPeso(peso), licencaPropria: false }, origin);
+  return criarProdutoDoModelo(m, { perfilId: perfil?.id ?? null, cores, tempoMin: perfil?.tempoMin || tempoPeloPeso(peso), licencaPropria: false, automatico: true }, origin);
 }
 
 // ------------------------------------------------------------------------------- vários de uma vez (segundo plano)
@@ -248,7 +252,7 @@ export function cadastrarVarios(modelos: { link: string; titulo: string }[], ori
         else est.criados.push(await cadastrarPeloLink(x.link, origin));
       } catch (e) {
         const msg = (e as Error).message;
-        if (/licença/.test(msg)) est.pulados.push(`${x.titulo.slice(0, 50)} (${msg.slice(0, 60)})`);
+        if (/licença|sem preço/.test(msg)) est.pulados.push(`${x.titulo.slice(0, 50)} (${msg.slice(0, 60)})`);
         else est.erros.push(`${x.titulo.slice(0, 50)}: ${msg.slice(0, 120)}`);
       }
       est.feitos++;
