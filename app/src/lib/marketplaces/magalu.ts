@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { atributosDaCategoria, categoriaMagaluPara, fichaObrigatoria, fichaRegulatoria, REGULATORIO, regulatoriosPadrao } from "./magalu-categoria";
 import { getSetting, getSettings } from "@/lib/settings";
 import { aplicarCampos, fotoJpeg, lerResposta, MarketplaceError, PublicacaoPendente, type SituacaoAnuncio, type AnuncioExterno, type MarketplaceAdapter, type Tokens, type DadosRaioX, type ContaComToken } from "./types";
@@ -293,7 +294,7 @@ export const magalu: MarketplaceAdapter = {
           sku: produto.sku,
           title: anuncio.titulo.slice(0, 150),
           description: descricaoHtml(anuncio.descricao || produto.descricao || anuncio.titulo),
-          brand: "SINCROLAB",
+          brand: (await identidade()).marca,
           // Variações do mesmo produto ficam no mesmo grupo (SKU base); produto simples é o próprio grupo.
           group: { id: (anuncio.grupo ?? produto.sku).slice(0, 50), main_variation: anuncio.principal ?? true },
           channels: [{ id: canal }],

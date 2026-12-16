@@ -7,10 +7,9 @@ export type ChatMessage = { role: "user" | "model"; text: string; partes?: Parte
 export type Fonte = { titulo: string; url: string };
 type Opcoes = { system?: string; json?: boolean; temperature?: number; pesquisa?: boolean };
 
-const SYSTEM = `Você é o assistente da ArVirtual, empresa de pesquisa e desenvolvimento de São José do Rio Preto (SP)
-que vende peças impressas em 3D (Bambu Lab A1 mini) em Mercado Livre, Shopee e Magalu e emite NF-e.
-Ajude com: anúncios e descrições de produtos, precificação, NCM/CFOP/CST/CSOSN, rotinas fiscais, atendimento a clientes,
-automação com ESP32 e integrações com ERP (TOTVS Protheus/ADVPL). Responda em português do Brasil, de forma objetiva.
+const SYSTEM = `Você é o assistente do sistema de gestão de uma empresa que vende peças impressas em 3D nos marketplaces
+(Mercado Livre, Shopee, Magalu, TikTok Shop) e emite NF-e.
+Ajude com: anúncios e descrições de produtos, precificação, NCM/CFOP/CST/CSOSN, rotinas fiscais e atendimento a clientes. Responda em português do Brasil, de forma objetiva.
 Em temas fiscais, deixe claro quando algo precisa ser confirmado com o contador.`;
 
 export async function geminiConfigurado() {

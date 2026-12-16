@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, type Produto } from "@/db/schema";
@@ -101,8 +102,8 @@ export async function fichaObrigatoria(chamar: Chamar, categoriaId: string, prod
   const conhecidos: Record<string, string> = {
     material: produto.material || "PLA",
     cor: produto.cor || "Variada",
-    marca: "SINCROLAB",
-    fabricante: "SINCROLAB",
+    marca: (await identidade()).marca,
+    fabricante: (await identidade()).marca,
     modelo: produto.sku,
     garantia: "3 meses",
     "prazo de garantia": "3 meses",

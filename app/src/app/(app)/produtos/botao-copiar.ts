@@ -1,5 +1,5 @@
 /**
- * Botão de favoritos "Copiar para o ArVirtual": roda na página do anúncio aberta no navegador do usuário (ML, Shopee,
+ * Botão de favoritos "Copiar para o ERP": roda na página do anúncio aberta no navegador do usuário (ML, Shopee,
  * Magalu ou qualquer loja), lê título, descrição, fotos em alta, vídeos e preço do que a página mostra e abre o ERP
  * já criando o produto. Nada é buscado pelo servidor: é a página que o próprio usuário está vendo.
  */

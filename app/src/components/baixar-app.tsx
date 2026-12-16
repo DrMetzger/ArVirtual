@@ -12,7 +12,7 @@ export function BaixarApp({ info, className }: { info: InfoApp; className?: stri
       <Image src="/app-android.png" alt="" width={56} height={56} className="shrink-0 rounded-[14px] shadow-md" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm font-bold">
-          <Smartphone className="size-4 text-gold" /> App ArVirtual para Android
+          <Smartphone className="size-4 text-gold" /> App para Android
         </p>
         <p className="text-xs text-muted">
           Versão {info.versao}

@@ -131,6 +131,12 @@ export function EmpresaForm({ empresa }: { empresa: Empresa | null }) {
           <Field label="Nome fantasia" className="sm:col-span-2">
             <Input name="nomeFantasia" value={dados.nomeFantasia} onChange={(e) => setDados({ ...dados, nomeFantasia: e.target.value })} />
           </Field>
+          <Field label="Marca própria (anúncios)" hint="Vai em Marca e Fabricante dos anúncios. Vazio = nome fantasia." className="sm:col-span-2">
+            <Input name="marca" defaultValue={empresa?.marca} placeholder={dados.nomeFantasia.toUpperCase() || "SUA MARCA"} className="uppercase" />
+          </Field>
+          <Field label="Slogan (opcional)" hint="Aparece sob o nome no menu, no login e nos e-mails." className="sm:col-span-2">
+            <Input name="slogan" defaultValue={empresa?.slogan} maxLength={40} />
+          </Field>
           <Field label="Inscrição estadual" className="sm:col-span-2">
             <Input
               name="inscricaoEstadual"
@@ -158,7 +164,10 @@ export function EmpresaForm({ empresa }: { empresa: Empresa | null }) {
         </div>
       </Card>
       <Card>
-        <CardHeader title="Logo para o DANFE" description="Sai no quadro do emitente da nota impressa. PNG ou JPG até 1 MB; prefira fundo branco." />
+        <CardHeader
+          title="Logo da empresa"
+          description="Aparece no menu, na tela de login, nos e-mails, no ícone do navegador, na loja própria e no DANFE. PNG ou JPG até 1 MB; prefira fundo branco ou transparente. Sem logo, o sistema mostra as iniciais do nome."
+        />
         <div className="flex flex-wrap items-center gap-5 p-5">
           <div className="grid h-24 w-40 place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-white">
             {previewLogo || empresa?.logoArquivo ? (
@@ -313,7 +322,7 @@ function ContaEmailForm({ conta, onDone }: { conta?: Conta; onDone: () => void }
         <Input name="nome" defaultValue={conta?.nome} placeholder="Comercial" required />
       </Field>
       <Field label="Servidor SMTP" className="sm:col-span-3">
-        <Input name="host" defaultValue={conta?.host} placeholder="smtp.arvirtual.com.br" required />
+        <Input name="host" defaultValue={conta?.host} placeholder="smtp.suaempresa.com.br" required />
       </Field>
       <Field label="Porta" className="sm:col-span-1">
         <Input name="porta" type="number" defaultValue={conta?.porta ?? 587} required />
@@ -325,7 +334,7 @@ function ContaEmailForm({ conta, onDone }: { conta?: Conta; onDone: () => void }
         <InputSenha name="senha" autoComplete="new-password" required={!conta} />
       </Field>
       <Field label="Nome do remetente" className="sm:col-span-3">
-        <Input name="remetenteNome" defaultValue={conta?.remetenteNome ?? "ArVirtual"} required />
+        <Input name="remetenteNome" defaultValue={conta?.remetenteNome ?? ""} placeholder="Nome da empresa" required />
       </Field>
       <Field label="E-mail do remetente" className="sm:col-span-3">
         <Input name="remetenteEmail" type="email" defaultValue={conta?.remetenteEmail} required />

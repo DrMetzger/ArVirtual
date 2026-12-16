@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ nome: s
     headers: {
       "Content-Type": "application/octet-stream",
       "Content-Length": String(info.size),
-      "Content-Disposition": `attachment; filename="arvirtual_${nome}"`,
+      "Content-Disposition": `attachment; filename="backup_${nome}"`,
       "Cache-Control": "no-store",
     },
   });

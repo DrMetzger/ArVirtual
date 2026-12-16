@@ -19,7 +19,7 @@ type Filamento = { id: number; material: string; cor: string; marca: string; cus
 type Linha = { cor: string; tipo: string; filamentoId: number | null; gramas: number };
 
 const FONTES = NOMES_FONTE;
-const NOMES_CANAL: Record<string, string> = { mercadolivre: "Mercado Livre", shopee: "Shopee", magalu: "Magalu", loja: "Sincrolab (loja)" };
+const NOMES_CANAL: Record<string, string> = { mercadolivre: "Mercado Livre", shopee: "Shopee", magalu: "Magalu", loja: "Loja própria" };
 
 function linhasDo(perfil: Perfil | null, modelo: Modelo3d, fils: Filamento[]): Linha[] {
   if (perfil?.filamentos.length) return perfil.filamentos.map((f) => ({ cor: f.cor, tipo: f.tipo, gramas: f.gramas, filamentoId: maisParecido(f, fils) }));

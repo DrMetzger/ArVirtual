@@ -15,7 +15,7 @@ import {
 import { cn, formatBRL, formatValor, parseDecimal } from "@/lib/utils";
 
 /**
- * Preço de cada plataforma. A loja própria (Sincrolab) usa o preço de venda do produto (campo "preco", também usado
+ * Preço de cada plataforma. A loja própria usa o preço de venda do produto (campo "preco", também usado
  * em pedidos e notas); Mercado Livre, Shopee e Magalu têm o seu (vazio = igual ao da loja).
  * Cada linha mostra o sugerido (lucro desejado depois de taxas), o mínimo (lucro zero) e o lucro com o preço informado.
  */
@@ -117,7 +117,7 @@ export function PrecosCanal({
               <div className="flex items-center gap-3">
                 <MarcaIcone canal={canal} />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                  {loja ? "Sincrolab (loja)" : CANAIS[canal].nome}
+                  {loja ? "Loja própria" : CANAIS[canal].nome}
                 </span>
                 <div className="relative w-32 shrink-0">
                   <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-muted">

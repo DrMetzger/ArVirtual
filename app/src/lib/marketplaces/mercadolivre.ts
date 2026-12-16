@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { getSettings } from "@/lib/settings";
 import type { Produto } from "@/db/schema";
 import { aplicarCampos, fotoJpeg, lerResposta, MarketplaceError, type AnuncioExterno, type ContaComToken, type DadosRaioX, type MarketplaceAdapter, type PedidoExterno, type Tokens } from "./types";
@@ -231,8 +232,8 @@ export const mercadoLivre: MarketplaceAdapter = {
       pictures: produto.imagens.map((source) => ({ source })),
       attributes: [
         { id: "SELLER_SKU", value_name: produto.sku },
-        { id: "BRAND", value_name: "SINCROLAB" },
-        { id: "MANUFACTURER", value_name: "SINCROLAB" },
+        { id: "BRAND", value_name: (await identidade()).marca },
+        { id: "MANUFACTURER", value_name: (await identidade()).marca },
         { id: "MODEL", value_name: produto.sku },
         ...(produto.gtin ? [{ id: "GTIN", value_name: produto.gtin }] : []),
         // Variação: a cor diferencia os itens da mesma família.
@@ -575,13 +576,11 @@ export const mercadoLivre: MarketplaceAdapter = {
 
 type AtributoML = { id: string; name?: string; value_type?: string; tags?: Record<string, unknown>; values?: { id: string; name: string }[] };
 
-/** Marca e fabricante de tudo que a loja vende. */
-export const MARCA_PROPRIA = "SINCROLAB";
-
-/** Obrigatórios da categoria que faltam: marca/fabricante SINCROLAB, material e cor do produto, e "não se aplica" no resto. */
+/** Obrigatórios da categoria que faltam: marca/fabricante (marca própria da empresa), material e cor do produto, e "não se aplica" no resto. */
 async function atributosObrigatorios(token: string, categoria: string, produto: Produto, jaTem: { id: string }[]) {
   const attrs = await api<AtributoML[]>(`/categories/${encodeURIComponent(categoria)}/attributes`, token).catch(() => [] as AtributoML[]);
   const tem = new Set(jaTem.map((a) => a.id));
+  const { marca } = await identidade();
   const out: { id: string; value_name: string }[] = [];
   for (const a of Array.isArray(attrs) ? attrs : []) {
     const t = a.tags ?? {};
@@ -589,7 +588,7 @@ async function atributosObrigatorios(token: string, categoria: string, produto: 
     const nome = `${a.id} ${a.name ?? ""}`;
     const opcoes = a.values ?? [];
     let v = "";
-    if (/BRAND|MANUFACTURER|fabricante|marca/i.test(nome)) v = MARCA_PROPRIA;
+    if (/BRAND|MANUFACTURER|fabricante|marca/i.test(nome)) v = marca;
     else if (/MODEL|modelo/i.test(nome)) v = produto.sku;
     else if (/MATERIAL/i.test(nome)) v = produto.material || "PLA";
     else if (/COLOR|cor\b/i.test(nome)) v = produto.cor || "Variada";

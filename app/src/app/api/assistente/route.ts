@@ -13,7 +13,7 @@ const PROPORCOES = ["1:1", "4:3", "3:4", "16:9", "9:16"];
 const ORCAMENTO_INLINE = 14 * 1024 * 1024; // bytes de imagem/PDF reenviados ao Gemini por pedido
 const PEDIDO_IMAGEM = /\b(gere|gera|gerar|crie|cria|criar|fa[çc]a|desenhe|desenha|monte)\b.{0,40}\b(imagem|imagens|foto|fotos|figura|ilustra[çc][ãa]o|logo|logotipo|banner|arte|mockup)\b/i;
 
-const SISTEMA_IMAGEM = `Você cria imagens para a ArVirtual, que vende peças impressas em 3D (Bambu Lab A1 mini) no Mercado Livre, Shopee e Magalu.
+const SISTEMA_IMAGEM = `Você cria imagens para uma empresa que vende peças impressas em 3D nos marketplaces (Mercado Livre, Shopee, Magalu, TikTok Shop).
 Para fotos de produto: fundo limpo (branco ou neutro, a menos que peçam cenário), iluminação de estúdio suave, foco nítido, sem texto, marcas d'água ou logotipos de terceiros.
 Quando houver foto anexada, preserve fielmente a peça (formato, cor, textura de camadas da impressão 3D) e mude apenas o que foi pedido.
 Responda com a imagem e uma frase curta em português descrevendo o que foi feito.`;

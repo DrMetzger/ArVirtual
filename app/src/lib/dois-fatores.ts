@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "./identidade";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
@@ -63,15 +64,15 @@ export async function enviarCodigo(user: Pick<Usuario, "id" | "nome" | "email">,
   const titulo = finalidade === "login" ? "Seu código de acesso" : finalidade === "senha" ? "Redefinir sua senha" : "Verificação em duas etapas";
   await enviarEmail({
     para: user.email,
-    assunto: `${codigo} é o seu código ArVirtual`,
-    html: layoutEmail({
+    assunto: `${codigo} é o seu código de acesso`,
+    html: await layoutEmail({
       titulo,
       resumo: `${codigo} é o seu código. Vale por ${VALIDADE_MIN} minutos.`,
       corpo:
         paragrafo(`Olá, <strong>${escaparHtml(user.nome.split(" ")[0] ?? "")}</strong>!`) +
         paragrafo(
           finalidade === "login"
-            ? "Use o código abaixo para entrar no sistema ArVirtual:"
+            ? `Use o código abaixo para entrar no sistema da ${escaparHtml((await identidade()).nome)}:`
             : finalidade === "senha"
               ? "Recebemos um pedido para criar uma senha nova. Use o código abaixo na tela de redefinição:"
               : "Use o código abaixo para ativar a verificação em duas etapas:",

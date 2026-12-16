@@ -33,11 +33,11 @@ import {
   BarChart3,
   Wrench,
   Smartphone, Film, Radar, ScanSearch, Tags, Percent, Box } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { logout } from "@/app/login/actions";
+import { MarcaEmpresa, type DadosMarca } from "@/components/marca-empresa";
 import { ThemeToggle } from "@/components/ui/client";
 import { COOKIE_MENU } from "@/lib/menu";
 import { cn } from "@/lib/utils";
@@ -137,16 +137,10 @@ const casa = (pathname: string, href: string) => (href === "/" ? pathname === "/
 // O item mais específico vence: em /estoque/filamentos, "Filamentos" fica ativo e "Produtos acabados" não.
 const ativo = (pathname: string, href: string) => casa(pathname, href) && !TODOS.some((h) => h.length > href.length && h.startsWith(href) && casa(pathname, h));
 
-function Brand({ recolhido }: { recolhido?: boolean }) {
+function Brand({ marca, recolhido }: { marca: DadosMarca; recolhido?: boolean }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-3", recolhido ? "justify-center" : "px-2")}>
-      <Image src="/logo-mark-dark.png" alt="ArVirtual" width={48} height={28} priority className={recolhido ? "w-10" : undefined} />
-      {recolhido ? null : (
-        <div className="leading-none">
-          <p className="font-display text-base font-extrabold tracking-wide text-white">ARVIRTUAL</p>
-          <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#e6c158]">Pesquisa &amp; Desenvolvimento</p>
-        </div>
-      )}
+    <Link href="/" className={cn("flex min-w-0 items-center", recolhido ? "justify-center" : "px-2")} title={marca.nome}>
+      <MarcaEmpresa marca={marca} escuro soLogo={recolhido} />
     </Link>
   );
 }
@@ -308,11 +302,14 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
 
 export function Sidebar({
   usuario,
+  marca,
   recolhidoInicial,
   appAndroid,
   children,
 }: {
   usuario: Usuario;
+  /** Logo e nome da empresa cliente (Configurações › Empresa). */
+  marca: DadosMarca;
   recolhidoInicial: boolean;
   /** Versão do APK disponível para baixar (vazio dentro do próprio app ou sem APK). */
   appAndroid?: string;
@@ -338,7 +335,7 @@ export function Sidebar({
           recolhido ? "w-[76px] px-3 py-4" : "w-64 p-4",
         )}
       >
-        <Brand recolhido={recolhido} />
+        <Brand marca={marca} recolhido={recolhido} />
         <button
           type="button"
           onClick={alternar}
@@ -354,7 +351,7 @@ export function Sidebar({
 
       {/* Mobile */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-sidebar px-4 lg:hidden">
-        <Brand />
+        <Brand marca={marca} />
         <button type="button" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-lg text-white" aria-label="Abrir menu">
           <Menu className="size-5" />
         </button>
@@ -364,7 +361,7 @@ export function Sidebar({
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
           <aside className="absolute top-0 left-0 flex h-dvh w-72 flex-col overflow-y-auto bg-sidebar p-4 pb-[max(5rem,calc(env(safe-area-inset-bottom)+1rem))]">
             <div className="flex items-center justify-between">
-              <Brand />
+              <Brand marca={marca} />
               <button type="button" onClick={() => setOpen(false)} className="text-white" aria-label="Fechar menu">
                 <X className="size-5" />
               </button>

@@ -83,7 +83,11 @@ export const empresa = pgTable("empresa", {
   ambienteNfe: text("ambiente_nfe", { enum: ["homologacao", "producao"] }).notNull().default("homologacao"),
   serieNfe: integer("serie_nfe").notNull().default(1),
   proximoNumeroNfe: integer("proximo_numero_nfe").notNull().default(1),
-  /** Logo impresso no DANFE (arquivo PNG/JPG na pasta de uploads). */
+  /** Marca própria dos produtos: vai em Marca/Fabricante dos anúncios (vazio = nome fantasia). */
+  marca: text("marca").notNull().default(""),
+  /** Frase curta sob o nome da empresa no menu e no login (opcional). */
+  slogan: text("slogan").notNull().default(""),
+  /** Logo da empresa (PNG/JPG na pasta de uploads): menu, login, e-mails, ícone do navegador e DANFE. */
   logoArquivo: text("logo_arquivo").notNull().default(""),
   /** % de crédito de ICMS do Simples (CSOSN 101/201), se houver. */
   aliquotaCreditoSn: numeric("aliquota_credito_sn", { precision: 5, scale: 2, mode: "number" }),
@@ -427,7 +431,7 @@ export const ufIcms = pgTable("uf_icms", {
 // Ordem fixa usada em gráficos e listas.
 export const MARKETPLACES = ["mercadolivre", "magalu", "shopee", "tiktok"] as const;
 export type Marketplace = (typeof MARKETPLACES)[number];
-/** Canais de venda dos pedidos: os marketplaces e a loja própria (Sincrolab, pedido manual). */
+/** Canais de venda dos pedidos: os marketplaces e a loja própria (pedido manual). */
 export const CANAIS_VENDA = [...MARKETPLACES, "loja"] as const;
 export type CanalVenda = (typeof CANAIS_VENDA)[number];
 

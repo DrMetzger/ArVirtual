@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { buscarModelos } from "@/lib/modelos3d";
 import { cadastrarVarios } from "@/lib/cadastro-modelos";
 import { maiorMedidaCm } from "@/lib/impressoras";
@@ -417,7 +418,8 @@ export async function gerarRelatorio() {
     .slice(0, 12)
     .map((m) => `- ${m.titulo}: ${m.quantidade} un. em ${m.pedidos} pedido(s), R$ ${m.faturamento.toFixed(2)}`)
     .join("\n");
-  const prompt = `Hoje é ${hoje}. Sou fabricante de peças em impressão 3D (Bambu Lab A1 mini, marca Sincrolab) e vendo principalmente no Magalu (minhas melhores taxas), além de Mercado Livre e Shopee. Só me interessa o que eu fabrico na impressora 3D.
+  const { marca } = await identidade();
+  const prompt = `Hoje é ${hoje}. Sou fabricante de peças em impressão 3D (marca ${marca}) e vendo principalmente no Magalu (minhas melhores taxas), além de Mercado Livre e Shopee. Só me interessa o que eu fabrico na impressora 3D.
 Tenho filamento e impressora parados: preciso vender. Abaixo estão os dados REAIS que meu sistema coletou dos marketplaces.
 
 OPORTUNIDADES (imprimíveis, com margem no preço do concorrente):
