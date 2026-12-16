@@ -376,3 +376,10 @@ export async function enviarAvisoTeste(id: string) {
   revalidatePath("/configuracoes");
   redirect(`/configuracoes?aba=aparelhos&teste=${encodeURIComponent(id)}`);
 }
+
+export async function fazerBackupAgora() {
+  await requireAdmin();
+  const { pedirBackup } = await import("@/lib/backups");
+  await pedirBackup();
+  revalidatePath("/configuracoes");
+}
