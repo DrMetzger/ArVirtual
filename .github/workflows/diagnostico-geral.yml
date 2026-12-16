@@ -1,0 +1,31 @@
+name: Diagnóstico geral
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diagnostico-geral.yml]
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          echo "== sistema"; uptime; free -m | head -2; df -h / /opt 2>/dev/null | tail -n +2; nproc
+          echo "== certificado"; echo | openssl s_client -connect 127.0.0.1:443 -servername app.arvirtual.com.br 2>/dev/null | openssl x509 -noout -enddate -issuer 2>/dev/null
+          echo "== proxy"; docker ps --format '{{.Names}} {{.Image}} {{.Status}}' | head -12
+          echo "== backups"; ls -la /opt/arvirtual-app/backups /opt/backups /root/backups 2>/dev/null | tail -5; crontab -l 2>/dev/null | grep -v '^#' | cut -c1-120
+          cd /opt/arvirtual-app
+          echo "== app"; docker stats --no-stream --format '{{.Name}} cpu {{.CPUPerc}} mem {{.MemUsage}}' | grep -i arvirtual
+          echo "== erros nas últimas 24h"; docker compose logs --since 24h app 2>&1 | grep -ciE "error|unhandled|exception"
+          docker compose logs --since 24h app 2>&1 | grep -iE "error|unhandled|exception" | sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}//g; s/[0-9]{6,}/N/g' | cut -c1-140 | sort | uniq -c | sort -rn | head -12
+          docker compose exec -T app node --input-type=module </dev/null -e '
+          const pg = (await import("postgres")).default(process.env.DATABASE_URL);
+          console.log("banco", JSON.stringify(await pg`select pg_size_pretty(pg_database_size(current_database())) tamanho`));
+          console.log("contagens", JSON.stringify(await pg`select (select count(*) from produtos)::int produtos, (select count(*) from pedidos_marketplace)::int pedidos, (select count(*) from notas)::int notas, (select count(*) from usuarios)::int usuarios, (select count(*) from contas_marketplace)::int contas`));
+          console.log("contas", JSON.stringify(await pg`select marketplace, situacao, expira_em > now() valido from contas_marketplace`));
+          await pg.end();
+          '
+          du -sh /opt/arvirtual-app/* 2>/dev/null | sort -h | tail -5
+          REMOTO
