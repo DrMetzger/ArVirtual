@@ -1,0 +1,19 @@
+name: Diag backup
+on:
+  push:
+    branches: [claude/funny-mayer-500izs]
+    paths: [.github/workflows/diag-backup.yml]
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    env:
+      SSHPASS: ${{ secrets.VM_PSW }}
+    steps:
+      - run: |
+          sudo apt-get install -y -qq sshpass >/dev/null
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR -o ConnectTimeout=40 ${{ secrets.VM_USER || 'root' }}@${{ secrets.VM_HOST }} "bash -s" <<'REMOTO'
+          cd /opt/arvirtual-app
+          echo "== containers"; docker compose ps --format '{{.Service}} {{.Status}}'
+          echo "== log"; docker compose logs --tail 5 backup 2>&1 | cut -c1-160
+          echo "== arquivos"; docker compose exec -T backup ls -la /backups | awk '{print $5, $9}'
+          REMOTO
