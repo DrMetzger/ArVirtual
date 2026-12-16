@@ -58,6 +58,12 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
     MyMiniFactory: "Pesquisa de modelos no MyMiniFactory. Em myminifactory.com › Settings › Developer, crie o app: nome ArVirtual, site https://app.arvirtual.com.br e Redirect/Callback URL https://app.arvirtual.com.br (o ERP não usa o retorno). Cole aqui a API Key (Client Key) que ele mostrar.",
     Cults: "Pesquisa de modelos no Cults3D. Em cults3d.com › API Keys › ADD, crie a chave (só leitura, READ, basta) e copie os dois campos com COPY: o código da chave e o API user (seu apelido).",
     "Mercado Livre": <>Redirect URI: <code className="break-all">{callbackUrl(origin, "mercadolivre")}</code></>,
+    "TikTok Shop": (
+      <>
+        Em partner.tiktokshop.com › App &amp; Service › seu app: copie App Key, App Secret e Service ID. Redirect URL do app (cole lá):{" "}
+        <code className="break-all">{callbackUrl(origin, "tiktok")}</code>. Depois, em Marketplaces › TikTok Shop, clique em Conectar.
+      </>
+    ),
     "Shopee · preços da concorrência": (
       <>
         Só para pesquisar os preços e as vendas dos concorrentes na Shopee (Modelos 3D, preço de mercado e Sentinela). É a chave da Open API de afiliados
