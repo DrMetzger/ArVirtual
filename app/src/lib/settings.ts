@@ -87,6 +87,9 @@ export const SETTINGS = {
   "myminifactory.chave": { label: "API Key / Client Key do app criado em myminifactory.com › Settings › Developer", secret: true, group: "MyMiniFactory" },
   "cults.usuario": { label: "API user (o seu apelido, o 2º campo com COPY na tela API Keys do Cults)", secret: false, group: "Cults" },
   "cults.chave": { label: "API key code (o 1º campo com COPY, que o Cults mostra uma vez só)", secret: true, group: "Cults" },
+  "tiktok.appKey": { label: "App Key", secret: false, group: "TikTok Shop" },
+  "tiktok.appSecret": { label: "App Secret", secret: true, group: "TikTok Shop" },
+  "tiktok.serviceId": { label: "Service ID (página do app no Partner Center)", secret: false, group: "TikTok Shop" },
   "magalu.clientId": { label: "Client ID (do idm client create)", secret: false, group: "Magalu" },
   "magalu.clientSecret": { label: "Client Secret (do idm client create)", secret: true, group: "Magalu" },
   "magalu.etiquetas": {
