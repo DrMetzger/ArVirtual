@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { diasParaVencer } from "@/lib/fiscal/certificado";
 import { MagaluGuia } from "./magalu-guia";
 import { AparelhosAba } from "./aparelhos-aba";
+import { BackupsAba } from "./backups-aba";
 import { CertificadoA1, ContasEmail, EmpresaForm, IntegracaoForm, Usuarios } from "./forms";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -31,6 +32,7 @@ const ABAS = [
   { id: "emails", label: "E-mails" },
   { id: "usuarios", label: "Usuários" },
   { id: "aparelhos", label: "Aparelhos" },
+  { id: "backups", label: "Backups" },
 ] as const;
 
 export default async function ConfiguracoesPage({ searchParams }: { searchParams: Promise<{ aba?: string; teste?: string }> }) {
@@ -173,6 +175,8 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
       ) : null}
 
       {aba === "aparelhos" ? <AparelhosAba admin={admin} teste={sp.teste} /> : null}
+
+      {aba === "backups" ? <BackupsAba admin={admin} /> : null}
 
       {aba === "usuarios" ? (
         <UsuariosAba meuId={me.sub} admin={admin} />

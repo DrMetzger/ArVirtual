@@ -32,8 +32,10 @@ services:
     env_file: .env
     environment:
       UPLOAD_DIR: /app/uploads
+      BACKUP_DIR: /backups
     volumes:
       - uploads:/app/uploads
+      - backups:/backups
     networks:
       default:
       proxy:
@@ -42,9 +44,26 @@ services:
       db:
         condition: service_healthy
 
+  # Backup diário do banco e dos arquivos (Configurações › Backups). Ver scripts/backup.sh.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - uploads:/uploads:ro
+      - backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
   uploads:
+  backups:
 
 networks:
   # Rede do Caddy do farias-contabil, que publica https://app.arvirtual.com.br.
