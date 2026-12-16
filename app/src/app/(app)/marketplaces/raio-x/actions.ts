@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { identidade } from "@/lib/identidade";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -37,7 +38,8 @@ export async function planoIaAnuncio(contaId: number, idExterno: string, voltar:
   if (!l) redirect(voltar);
   const r = resumo[l.marketplace];
   const pct = (n: number | null) => (n == null ? "?" : `${(n * 100).toFixed(2)}%`);
-  const prompt = `Você é especialista em vender no ${NOMES[l.marketplace]} (Brasil). A loja vende peças impressas em 3D (marca Sincrolab).
+  const { marca } = await identidade();
+  const prompt = `Você é especialista em vender no ${NOMES[l.marketplace]} (Brasil). A loja vende peças impressas em 3D (marca ${marca}).
 Anúncio: "${l.titulo}" · preço R$ ${l.preco.toFixed(2)} · status ${l.status}
 Visitas: ${l.visitas ?? "não informado"} (${l.periodo === "30d" ? "últimos 30 dias" : l.periodo === "total" ? "desde a publicação" : "-"})
 Vendas: ${l.periodo === "total" ? `${l.vendasTotal ?? 0} desde a publicação` : `${l.vendas30} nos últimos 30 dias`}

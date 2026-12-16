@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { identidade } from "@/lib/identidade";
 import { db } from "@/db";
 import { usuarios } from "@/db/schema";
 import { requireAdmin, requireUser } from "@/lib/auth";
@@ -36,11 +37,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ alvo: s
       await enviarEmail({
         contaId: Number(new URL(req.url).searchParams.get("conta")),
         para: user.email,
-        assunto: "Teste de e-mail · ArVirtual",
-        html: layoutEmail({
+        assunto: `Teste de e-mail · ${(await identidade()).nome}`,
+        html: await layoutEmail({
           titulo: "Teste de e-mail",
-          resumo: "Esta conta de e-mail está configurada no sistema ArVirtual.",
-          corpo: paragrafo("Tudo certo! Esta conta de e-mail está configurada e enviando mensagens do sistema ArVirtual."),
+          resumo: "Esta conta de e-mail está configurada no sistema.",
+          corpo: paragrafo("Tudo certo! Esta conta de e-mail está configurada e enviando mensagens do sistema."),
         }),
       });
       return Response.json({ ok: `E-mail de teste enviado para ${user.email}.` });

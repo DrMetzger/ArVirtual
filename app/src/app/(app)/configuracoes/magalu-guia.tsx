@@ -2,12 +2,13 @@ import { Copiavel } from "@/components/copiavel";
 import { MAGALU_SCOPES, MAGALU_SCOPES_ETIQUETA } from "@/lib/marketplaces/magalu";
 
 /** Passo a passo do ID Magalu: o Client ID/Secret saem do `idm client create` (não são as chaves da Magalu Cloud). */
-export function MagaluGuia({ base, clientId }: { base: string; clientId: string }) {
+export function MagaluGuia({ base, clientId, nome }: { base: string; clientId: string; nome: string }) {
+  const n = nome.replace(/"/g, "");
   const redirect = `${base}/api/marketplaces/magalu/callback`;
   const partes = [
     "client create",
-    `  --name "ArVirtual"`,
-    `  --description "Sistema de gestão da ArVirtual: anúncios, pedidos, entregas e notas fiscais"`,
+    `  --name "${n}"`,
+    `  --description "Sistema de gestão da ${n}: anúncios, pedidos, entregas e notas fiscais"`,
     `  --terms-of-use "${base}/termos"`,
     `  --privacy-term "${base}/privacidade"`,
     `  --redirect-uris "${redirect}"`,
@@ -51,7 +52,7 @@ export function MagaluGuia({ base, clientId }: { base: string; clientId: string 
       </ol>
       <Copiavel rotulo="Comando (Windows PowerShell)" texto={comandoWindows} />
       <Copiavel rotulo="Comando (Linux/macOS)" texto={comando} />
-      <Copiavel rotulo="URL de consentimento da ArVirtual (botão Conectar)" texto={`${base}/api/marketplaces/magalu/conectar`} />
+      <Copiavel rotulo="URL de consentimento (botão Conectar)" texto={`${base}/api/marketplaces/magalu/conectar`} />
       <Copiavel rotulo="Redirect URI" texto={redirect} />
       {consentimento ? <Copiavel rotulo="URL de consentimento do ID Magalu (para teste)" texto={consentimento} /> : null}
       <p className="mt-2">

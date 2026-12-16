@@ -50,7 +50,7 @@ export function ImportarLink() {
     }
   }
 
-  // Veio do botão "Copiar para o ArVirtual" (dados lidos da página no navegador): cria na hora.
+  // Veio do botão "Copiar para o ERP" (dados lidos da página no navegador): cria na hora.
   const botao = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     // React bloqueia link javascript: no JSX: o botão de favoritos recebe o código aqui.
@@ -115,7 +115,7 @@ export function ImportarLink() {
               }}
               className="inline-flex cursor-grab items-center gap-2 rounded-xl bg-[#0a1a33] px-4 py-2 font-bold text-[#e6c158] shadow"
             >
-              <Bookmark className="size-4" /> Copiar para o ArVirtual
+              <Bookmark className="size-4" /> Copiar para o ERP
             </a>
             <span className="text-xs text-muted">Barra de favoritos escondida? Ctrl+Shift+B (Chrome/Edge).</span>
           </div>

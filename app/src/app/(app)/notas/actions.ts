@@ -1,6 +1,7 @@
 "use server";
 
 import { aguardandoConexao } from "@/lib/marketplaces/conexao";
+import { identidade } from "@/lib/identidade";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -160,8 +161,8 @@ export async function enviarNotaPorEmail(id: string) {
     const [xml, danfe] = await Promise.all([arquivoXml(id), danfePdf(id)]);
     await enviarEmail({
       para: nota.cliente.email,
-      assunto: `Nota fiscal ${nota.numero} - ArVirtual`,
-      html: layoutEmail({
+      assunto: `Nota fiscal ${nota.numero} - ${(await identidade()).nome}`,
+      html: await layoutEmail({
         titulo: `Nota fiscal nº ${nota.numero}`,
         resumo: `NF-e ${nota.numero} no valor de ${formatBRL(nota.totalNota)}: DANFE e XML em anexo.`,
         corpo:

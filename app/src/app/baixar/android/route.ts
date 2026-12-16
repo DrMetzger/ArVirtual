@@ -11,7 +11,7 @@ export async function GET() {
   return new Response(Readable.toWeb(createReadStream(APK)) as ReadableStream, {
     headers: {
       "Content-Type": "application/vnd.android.package-archive",
-      "Content-Disposition": `attachment; filename="ArVirtual${versao ? `-${versao}` : ""}.apk"`,
+      "Content-Disposition": `attachment; filename="app${versao ? `-${versao}` : ""}.apk"`,
       "Content-Length": String(tamanho),
       "Cache-Control": "no-store",
     },

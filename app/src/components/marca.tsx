@@ -1,7 +1,7 @@
 import type { Marketplace } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
-// Canal de venda: um dos marketplaces ou a loja própria (Sincrolab).
+// Canal de venda: um dos marketplaces ou a loja própria da empresa (pedido manual).
 export type Canal = Marketplace | "loja";
 
 export const CANAIS: Record<Canal, { nome: string; logo: string; logoEscuro?: string; logoClaro?: string; icone: string; iconeMenor?: boolean }> = {
@@ -10,8 +10,8 @@ export const CANAIS: Record<Canal, { nome: string; logo: string; logoEscuro?: st
   shopee: { nome: "Shopee", logo: "/marcas/shopee.png", icone: "/marcas/shopee-icone.png", iconeMenor: true },
   magalu: { nome: "Magalu", logo: "/marcas/magalu.png", icone: "/marcas/magalu-icone.png" },
   tiktok: { nome: "TikTok Shop", logo: "/marcas/tiktok.png", icone: "/marcas/tiktok-icone.png" },
-  // O logo original tem o texto branco: no tema claro usa a versão com texto azul-marinho.
-  loja: { nome: "Sincrolab", logo: "/marcas/sincrolab.png", logoClaro: "/marcas/sincrolab-claro.png", icone: "/marcas/sincrolab-icone.png" },
+  // Loja própria: o logo da empresa cliente (Configurações › Empresa), ou as iniciais dela.
+  loja: { nome: "Loja própria", logo: "/logo-empresa", icone: "/logo-empresa" },
 };
 
 /** Ícone do canal num quadradinho branco (como ícone de app): fica legível no tema claro e no escuro. */

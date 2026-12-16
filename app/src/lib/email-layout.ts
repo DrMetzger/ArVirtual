@@ -1,18 +1,22 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { identidade, iniciaisDe } from "./identidade";
+import { UPLOAD_DIR } from "./uploads";
 
 // Layout dos e-mails do sistema: tabelas e estilos inline (é o que Gmail, Outlook e celulares respeitam).
 // O logo vai anexado como imagem embutida (cid), então aparece mesmo sem "baixar imagens".
 
-export const CID_LOGO = "logo@arvirtual";
+export const CID_LOGO = "logo@empresa";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Logo da empresa (Configurações › Empresa) como imagem embutida do e-mail. */
 export async function anexoLogo() {
   try {
-    const content = await readFile(path.join(process.cwd(), "public", "logo-mark-dark.png"));
-    return [{ filename: "arvirtual.png", content, cid: CID_LOGO }];
+    const { logoArquivo } = await identidade();
+    if (!logoArquivo) return [];
+    const content = await readFile(`${UPLOAD_DIR}/${logoArquivo}`);
+    return [{ filename: `logo.${logoArquivo.split(".").pop()}`, content, cid: CID_LOGO }];
   } catch {
     return [];
   }
@@ -36,7 +40,12 @@ export function botao(texto: string, url: string) {
 export const paragrafo = (html: string, estilo = "") => `<p style="margin:0 0 14px;font:15px/1.6 'Segoe UI',Arial,sans-serif;color:#1f2f45;${estilo}">${html}</p>`;
 
 /** Página completa do e-mail. `corpo` é HTML já escapado; `resumo` aparece na prévia da caixa de entrada. */
-export function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: string; resumo: string; corpo: string; rodape?: string }) {
+export async function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: string; resumo: string; corpo: string; rodape?: string }) {
+  const id = await identidade();
+  const selo = id.logoArquivo
+    ? `<div style="background:#ffffff;border-radius:10px;padding:4px"><img src="cid:${CID_LOGO}" width="64" alt="${esc(id.nome)}" style="display:block;border:0;width:64px;height:auto"></div>`
+    : `<div style="width:44px;height:44px;line-height:44px;border-radius:10px;background:#1a5f9e;font:800 18px/44px 'Segoe UI',Arial,sans-serif;color:#ffffff;text-align:center">${esc(iniciaisDe(id.nome))}</div>`;
+  const local = [id.nome, id.cidade ? `${id.cidade} (${id.uf})` : "", id.telefone].filter(Boolean).map(esc).join(" · ");
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(titulo)}</title></head>
 <body style="margin:0;padding:0;background:#eef2f7">
@@ -45,10 +54,10 @@ export function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: string;
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe4ef">
 <tr><td style="background:#0b1f3a;background-image:linear-gradient(135deg,#0f3b66,#06112a);padding:22px 28px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="padding-right:14px;vertical-align:middle"><img src="cid:${CID_LOGO}" width="64" height="38" alt="ArVirtual" style="display:block;border:0;width:64px;height:auto"></td>
+<td style="padding-right:14px;vertical-align:middle">${selo}</td>
 <td style="vertical-align:middle;border-left:1px solid rgba(255,255,255,.18);padding-left:14px">
-<div style="font:800 20px/1.1 'Segoe UI',Arial,sans-serif;color:#ffffff;letter-spacing:2px">ARVIRTUAL</div>
-<div style="font:600 10px/1.4 'Segoe UI',Arial,sans-serif;color:#e6c158;letter-spacing:2.5px;margin-top:3px">PESQUISA &amp; DESENVOLVIMENTO</div>
+<div style="font:800 20px/1.1 'Segoe UI',Arial,sans-serif;color:#ffffff;letter-spacing:2px">${esc(id.nome.toUpperCase())}</div>
+${id.slogan ? `<div style="font:600 10px/1.4 'Segoe UI',Arial,sans-serif;color:#e6c158;letter-spacing:2.5px;margin-top:3px">${esc(id.slogan.toUpperCase())}</div>` : ""}
 </td></tr></table>
 </td></tr>
 <tr><td style="height:4px;background:#d4af37;font-size:0;line-height:0">&nbsp;</td></tr>
@@ -57,10 +66,10 @@ export function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: string;
 ${corpo}
 </td></tr>
 <tr><td style="padding:0 28px 28px">
-<div style="border-top:1px solid #e3e9f1;padding-top:16px;font:12px/1.6 'Segoe UI',Arial,sans-serif;color:#6b7a90">${rodape ?? "Mensagem automática do sistema ArVirtual. Não responda este e-mail."}</div>
+<div style="border-top:1px solid #e3e9f1;padding-top:16px;font:12px/1.6 'Segoe UI',Arial,sans-serif;color:#6b7a90">${rodape ?? `Mensagem automática do sistema da ${esc(id.nome)}. Não responda este e-mail.`}</div>
 </td></tr>
 </table>
-<div style="font:11px/1.6 'Segoe UI',Arial,sans-serif;color:#8a97ab;padding-top:14px">ArVirtual · São José do Rio Preto (SP) · arvirtual.com.br</div>
+<div style="font:11px/1.6 'Segoe UI',Arial,sans-serif;color:#8a97ab;padding-top:14px">${local}</div>
 </td></tr></table>
 </body></html>`;
 }

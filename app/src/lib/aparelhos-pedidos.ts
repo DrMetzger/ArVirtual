@@ -18,7 +18,7 @@ const avisosTeste = (gt2.avisosTeste ??= new Map());
 export function pedirAvisoTeste(aparelhoId: string) {
   avisosTeste.set(aparelhoId, {
     id: `teste-${Date.now()}`,
-    titulo: "Teste de aviso · ArVirtual",
+    titulo: "Teste de aviso de pedido",
     texto: `Se você está vendo isto com o app fechado, os avisos de pedido estão funcionando (${new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}).`,
     link: "/pedidos",
   });

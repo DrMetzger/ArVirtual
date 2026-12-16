@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
-import Image from "next/image";
+import { MarcaEmpresa } from "@/components/marca-empresa";
+import { dadosMarca } from "@/lib/identidade";
 import { redirect } from "next/navigation";
 import { ThemeToggle } from "@/components/ui/client";
 import { db } from "@/db";
@@ -28,11 +29,7 @@ export default async function VerificarPage() {
       <div className="bg-grid absolute inset-0 opacity-30" aria-hidden />
       <ThemeToggle className="absolute right-4 top-4" />
       <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-8 shadow-card">
-        <div className="mb-6 flex items-center gap-3">
-          <Image src="/logo-mark.png" alt="" width={56} height={33} priority className="dark:hidden" />
-          <Image src="/logo-mark-dark.png" alt="" width={56} height={33} priority className="hidden dark:block" />
-          <p className="font-display text-lg font-extrabold">ARVIRTUAL</p>
-        </div>
+        <MarcaEmpresa marca={await dadosMarca()} className="mb-6" />
         <h1 className="text-2xl font-extrabold">Verificação em duas etapas</h1>
         <p className="mb-6 mt-1 text-sm text-muted">
           Enviamos um código de 6 dígitos para <strong className="text-foreground">{mascarar(user.email)}</strong>. Ele vale por 10 minutos.

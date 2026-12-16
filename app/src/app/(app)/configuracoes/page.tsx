@@ -13,6 +13,7 @@ import { usoApicpf } from "@/lib/apicpf";
 import { FAIXAS_PADRAO, FAIXAS_PREMIUM_ML } from "@/lib/precificacao";
 import { requireUser } from "@/lib/auth";
 import { callbackUrl } from "@/lib/marketplaces";
+import { identidade } from "@/lib/identidade";
 import { abaDoGrupo, getSetting, getSettingsForDisplay } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { diasParaVencer } from "@/lib/fiscal/certificado";
@@ -57,7 +58,7 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         {apicpfReserva ? " · usando a chave do servidor (segredo APICPF_CHAVE)" : ""}.
       </>
     ),
-    MyMiniFactory: "Pesquisa de modelos no MyMiniFactory. Em myminifactory.com › Settings › Developer, crie o app: nome ArVirtual, site https://app.arvirtual.com.br e Redirect/Callback URL https://app.arvirtual.com.br (o ERP não usa o retorno). Cole aqui a API Key (Client Key) que ele mostrar.",
+    MyMiniFactory: "Pesquisa de modelos no MyMiniFactory. Em myminifactory.com › Settings › Developer, crie o app com o nome da sua empresa e use o endereço deste sistema como site e como Redirect/Callback URL (o ERP não usa o retorno). Cole aqui a API Key (Client Key) que ele mostrar.",
     Cults: "Pesquisa de modelos no Cults3D. Em cults3d.com › API Keys › ADD, crie a chave (só leitura, READ, basta) e copie os dois campos com COPY: o código da chave e o API user (seu apelido).",
     "Mercado Livre": <>Redirect URI: <code className="break-all">{callbackUrl(origin, "mercadolivre")}</code></>,
     "TikTok Shop": (
@@ -86,7 +87,7 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
       </>
     ),
     Shopee: <>Redirect URL: <code className="break-all">{callbackUrl(origin, "shopee")}</code></>,
-    Magalu: <MagaluGuia base={process.env.APP_URL ?? origin} clientId={(await getSetting("magalu.clientId")) ?? ""} />,
+    Magalu: <MagaluGuia base={process.env.APP_URL ?? origin} clientId={(await getSetting("magalu.clientId")) ?? ""} nome={(await identidade()).nome} />,
     "Impressão 3D: custos": "Usado no cálculo do custo de produção dos produtos.",
     "Impressora 3D": "O assistente de IA usa estes dados para dar dicas de impressão (temperaturas, perfis, mesa, AMS) da sua máquina.",
     "Precificação: geral": "Vale para todos os canais. O preço sugerido de cada canal é o que deixa este lucro depois de taxas, campanha, imposto e embalagem.",
@@ -107,7 +108,7 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
         Padrão: <code>{FAIXAS_PADRAO.magalu}</code>. Confira a comissão da sua categoria no Portal do Seller.
       </>
     ),
-    "Precificação: loja própria (Sincrolab)": "Taxas do meio de pagamento da loja própria (ex.: *:4.99% para cartão). Sem campanha.",
+    "Precificação: loja própria": "Taxas do meio de pagamento da loja própria (ex.: *:4.99% para cartão). Sem campanha.",
   };
 
   return (

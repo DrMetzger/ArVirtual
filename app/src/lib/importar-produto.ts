@@ -146,7 +146,7 @@ Responda só com JSON: {"ncm": "8 dígitos da lista"}`;
 export async function* importarProduto(
   link: string,
   origin: string,
-  /** Dados já lidos da página no navegador do usuário (botão "Copiar para o ArVirtual"): não busca nada. */
+  /** Dados já lidos da página no navegador do usuário (botão "Copiar para o ERP"): não busca nada. */
   daPagina?: DadosImportados,
   /** Conta dona do anúncio (quando os dados já vieram da API dela): o anúncio fica ligado ao produto criado. */
   contaOrigem?: { id: number; marketplace: Marketplace },

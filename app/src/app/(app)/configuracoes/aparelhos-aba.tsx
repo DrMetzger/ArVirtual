@@ -32,7 +32,7 @@ export async function AparelhosAba({ admin, teste }: { admin: boolean; teste?: s
     <Card>
       <CardHeader
         title="Aparelhos conectados"
-        description="Celulares e tablets com o app ArVirtual. A localização e a bateria são atualizadas quando o app é aberto e a cada ~15 minutos."
+        description="Celulares e tablets com o app instalado. A localização e a bateria são atualizadas quando o app é aberto e a cada ~15 minutos."
       />
       {!admin ? (
         <div className="p-5">

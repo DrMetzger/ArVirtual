@@ -30,6 +30,8 @@ const falha = (e: unknown): FormState => ({ erro: (e as Error).message });
 const EmpresaSchema = z.object({
   razaoSocial: str.min(2, "Informe a razão social"),
   nomeFantasia: str.default(""),
+  marca: str.max(60).default("").transform((s) => s.toUpperCase()),
+  slogan: str.max(40).default(""),
   cnpj: str.transform(onlyDigits).refine(isValidCnpj, "CNPJ inválido"),
   inscricaoEstadual: str.default(""),
   inscricaoMunicipal: str.default(""),
@@ -46,7 +48,7 @@ const EmpresaSchema = z.object({
   email: str.default(""),
 });
 
-/** Logo do DANFE: PNG ou JPG até 1 MB. Devolve o nome do arquivo, "" para remover, undefined se nada mudou ou o erro. */
+/** Logo da empresa (menu, login, e-mails, DANFE): PNG ou JPG até 1 MB. Devolve o nome do arquivo, "" para remover, undefined se nada mudou ou o erro. */
 async function logoEnviado(form: FormData): Promise<string | undefined | { erro: string }> {
   if (form.get("removerLogo") === "on") return "";
   const file = form.get("logo");

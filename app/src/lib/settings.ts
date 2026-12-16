@@ -133,8 +133,8 @@ export const SETTINGS = {
   "tiktok.campanha": { label: "Desconto de campanha (%)", secret: false, group: "Precificação: TikTok Shop", placeholder: "0" },
   "tiktok.frete": { label: "Frete pago pelo vendedor (R$) — programa de frete grátis: 6% do preço, até R$ 50", secret: false, group: "Precificação: TikTok Shop", placeholder: "0" },
   "tiktok.prazo": { label: "Prazo para receber (dias após a venda)", secret: false, group: "Precificação: TikTok Shop", placeholder: "15" },
-  "loja.faixas": { label: "Taxas da loja própria (cartão/gateway) por faixa", secret: false, group: "Precificação: loja própria (Sincrolab)", placeholder: "*:0%" },
-  "loja.frete": { label: "Frete pago pela loja (R$)", secret: false, group: "Precificação: loja própria (Sincrolab)", placeholder: "0" },
+  "loja.faixas": { label: "Taxas da loja própria (cartão/gateway) por faixa", secret: false, group: "Precificação: loja própria", placeholder: "*:0%" },
+  "loja.frete": { label: "Frete pago pela loja (R$)", secret: false, group: "Precificação: loja própria", placeholder: "0" },
 } as const satisfies Record<
   string,
   { label: string; secret: boolean; group: string; placeholder?: string; options?: readonly string[]; multiline?: boolean }

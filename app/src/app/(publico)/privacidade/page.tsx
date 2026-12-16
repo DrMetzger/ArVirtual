@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { identidade } from "@/lib/identidade";
 
 export const metadata: Metadata = { title: "Política de privacidade" };
 
-export default function PrivacidadePage() {
+export default async function PrivacidadePage() {
+  const id = await identidade();
   return (
     <>
       <h1>Política de privacidade</h1>
@@ -36,8 +38,8 @@ export default function PrivacidadePage() {
 
       <h2>5. Direitos do titular</h2>
       <p>
-        O titular pode pedir confirmação, acesso, correção ou exclusão dos seus dados (respeitadas as obrigações fiscais) pelo e-mail
-        kleber@arvirtual.com.br. O vendedor pode revogar a qualquer momento o acesso concedido ao marketplace.
+        O titular pode pedir confirmação, acesso, correção ou exclusão dos seus dados (respeitadas as obrigações fiscais) pelo contato
+        da {id.razaoSocial}: {id.email || id.telefone}. O vendedor pode revogar a qualquer momento o acesso concedido ao marketplace.
       </p>
     </>
   );

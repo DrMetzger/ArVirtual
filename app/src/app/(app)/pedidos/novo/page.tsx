@@ -19,7 +19,7 @@ export default async function NovoPedidoPage() {
   const listaProdutos = lista.map(({ precosCanal, ...p }) => ({ ...p, preco: precosCanal.loja || p.preco }));
   return (
     <>
-      <PageHeader title="Novo pedido" description="Venda da loja própria (Sincrolab): balcão, WhatsApp, Instagram, encomenda..." />
+      <PageHeader title="Novo pedido" description="Venda da loja própria: balcão, WhatsApp, Instagram, encomenda..." />
       <PedidoForm produtos={listaProdutos} />
     </>
   );

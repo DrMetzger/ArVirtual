@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { listaImpressoras } from "@/lib/impressoras";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db";
@@ -76,8 +77,9 @@ export async function montarSistema() {
   const hoje = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" }).format(new Date());
   const aprender = cfg["ia.aprender"] !== "nao";
 
-  return `Você é o assistente de IA da ${emp?.nomeFantasia || emp?.razaoSocial || "ArVirtual"} (ArVirtual, pesquisa e desenvolvimento, ${emp?.cidade || "São José do Rio Preto"}/${emp?.uf || "SP"}), dentro do sistema de gestão da empresa.
-A empresa vende peças impressas em 3D no Mercado Livre, Shopee, Magalu e na loja própria (Sincrolab), e emite NF-e (${emp?.regime === 3 ? "regime normal" : "Simples Nacional"}).
+  const id = await identidade();
+  return `Você é o assistente de IA da ${id.nome}${id.cidade ? ` (${id.cidade}/${id.uf})` : ""}, dentro do sistema de gestão da empresa.
+A empresa vende peças impressas em 3D (marca ${id.marca}) no Mercado Livre, Shopee, Magalu, TikTok Shop e na loja própria, e emite NF-e (${emp?.regime === 3 ? "regime normal" : "Simples Nacional"}).
 Hoje é ${hoje}.
 
 Você é especialista em:

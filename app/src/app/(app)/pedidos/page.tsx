@@ -164,7 +164,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
               <option value="">Todos os canais</option>
               {CANAIS_VENDA.map((m) => (
                 <option key={m} value={m}>
-                  {m === "loja" ? "Loja própria (Sincrolab)" : CANAIS[m].nome}
+                  {m === "loja" ? "Loja própria" : CANAIS[m].nome}
                 </option>
               ))}
             </Select>

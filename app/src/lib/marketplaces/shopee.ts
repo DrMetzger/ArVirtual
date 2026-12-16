@@ -1,4 +1,5 @@
 import "server-only";
+import { identidade } from "@/lib/identidade";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -204,15 +205,16 @@ function preencherObrigatorios(
   atributos: AtributoShopee[],
   produto: { cor: string; material: string; atributos: Record<string, string> | null },
   daTela: Record<string, string> = {},
+  marca = "",
 ) {
   const doProduto: Record<string, string> = {
     cor: produto.cor,
     color: produto.cor,
     colour: produto.cor,
     material: produto.material,
-    marca: "SINCROLAB",
-    fabricante: "SINCROLAB",
-    brand: "SINCROLAB",
+    marca,
+    fabricante: marca,
+    brand: marca,
     ...Object.fromEntries(Object.entries(produto.atributos ?? {}).map(([k, v]) => [sem(k), v])),
     ...Object.fromEntries(Object.entries(daTela).map(([k, v]) => [sem(k), v])),
   };
@@ -318,7 +320,7 @@ export const shopee: MarketplaceAdapter = {
     if (!logistica.length) throw new MarketplaceError("Nenhum canal de envio ativo na loja Shopee.");
 
     // Atributos obrigatórios da categoria (ex.: "Connection Type" em acessórios de games).
-    const { lista: atributos, escolhidos } = preencherObrigatorios(await atributosDaCategoria(conta, categoria).catch(() => []), produto, anuncio.atributos);
+    const { lista: atributos, escolhidos } = preencherObrigatorios(await atributosDaCategoria(conta, categoria).catch(() => []), produto, anuncio.atributos, (await identidade()).marca);
 
     const imageIds: string[] = [];
     for (const url of produto.imagens.slice(0, 9)) imageIds.push(await enviarImagem(conta, url));
