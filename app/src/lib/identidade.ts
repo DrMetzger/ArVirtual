@@ -43,7 +43,7 @@ export const identidade = cache(async (): Promise<Identidade> => {
     slogan: e?.slogan ?? "",
     corPrincipal: COR.test(e?.corPrincipal ?? "") ? e!.corPrincipal : COR_PRINCIPAL,
     corDestaque: COR.test(e?.corDestaque ?? "") ? e!.corDestaque : COR_DESTAQUE,
-    logo: e?.logoArquivo ? `/uploads/${e.logoArquivo}` : null,
+    logo: e?.logoArquivo ? `/logo-empresa?v=${encodeURIComponent(e.logoArquivo)}` : null,
     logoArquivo: e?.logoArquivo ?? "",
     cidade: e?.cidade ?? "",
     uf: e?.uf ?? "",

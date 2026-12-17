@@ -1,7 +1,6 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
 import { identidade, iniciaisDe } from "./identidade";
-import { UPLOAD_DIR } from "./uploads";
+import { logoLimpo } from "./logo-limpo";
 
 // Layout dos e-mails do sistema: tabelas e estilos inline (é o que Gmail, Outlook e celulares respeitam).
 // O logo vai anexado como imagem embutida (cid), então aparece mesmo sem "baixar imagens".
@@ -15,8 +14,8 @@ export async function anexoLogo() {
   try {
     const { logoArquivo } = await identidade();
     if (!logoArquivo) return [];
-    const content = await readFile(`${UPLOAD_DIR}/${logoArquivo}`);
-    return [{ filename: `logo.${logoArquivo.split(".").pop()}`, content, cid: CID_LOGO }];
+    const logo = await logoLimpo(logoArquivo);
+    return logo ? [{ filename: "logo.png", content: logo.dados, cid: CID_LOGO }] : [];
   } catch {
     return [];
   }
