@@ -37,7 +37,7 @@ final class Atualizador {
         DownloadManager.Request pedido = new DownloadManager.Request(Uri.parse(url));
         pedido.addRequestHeader("User-Agent", userAgent);
         pedido.setMimeType(MIME_APK);
-        pedido.setTitle("Atualização do ArVirtual");
+        pedido.setTitle("Atualização do " + a.getString(R.string.app_name));
         pedido.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
         pedido.setDestinationInExternalFilesDir(a, Environment.DIRECTORY_DOWNLOADS, "arvirtual-atualizacao.apk");
         final long id = dm.enqueue(pedido);
@@ -70,7 +70,7 @@ final class Atualizador {
         }
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
             Aparelho.prefs(a).edit().putLong(PENDENTE, id).apply();
-            Toast.makeText(a, "Permita \"instalar apps desconhecidos\" para o ArVirtual e volte: a instalação continua sozinha.", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, "Permita \"instalar apps desconhecidos\" para o " + a.getString(R.string.app_name) + " e volte: a instalação continua sozinha.", Toast.LENGTH_LONG).show();
             a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
             return;
         }
