@@ -316,6 +316,13 @@
       "when": 1797450000000,
       "tag": "0044_identidade_empresa",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797540000000,
+      "tag": "0045_cores_marca",
+      "breakpoints": true
     }
   ]
 }

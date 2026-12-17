@@ -15,7 +15,7 @@ const link = (q: string, cat?: string) => `/pesquisa?${new URLSearchParams({ q, 
 function Selo({ posicao }: { posicao: number }) {
   if (posicao === 1)
     return (
-      <Badge tone="gold" className="bg-gold text-[#0a1a33] shadow">
+      <Badge tone="gold" className="bg-gold text-[var(--texto-destaque)] shadow">
         <Trophy className="size-3.5" /> Campeão<span className="hidden sm:inline"> de vendas</span>
       </Badge>
     );
@@ -136,7 +136,7 @@ export default async function PesquisaPage({ searchParams }: { searchParams: Pro
                         title={c.caminho}
                         className={cn(
                           "rounded-lg border px-3 py-1.5 text-sm font-semibold",
-                          c.id === r.categoria?.id ? "border-gold bg-gold text-[#0a1a33]" : "border-border text-muted hover:border-gold hover:text-foreground",
+                          c.id === r.categoria?.id ? "border-gold bg-gold text-[var(--texto-destaque)]" : "border-border text-muted hover:border-gold hover:text-foreground",
                         )}
                       >
                         {c.nome}

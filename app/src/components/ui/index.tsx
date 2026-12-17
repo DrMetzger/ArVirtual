@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // ---------- Botões ----------
 const buttonVariants = {
   primary: "bg-primary text-primary-fg hover:brightness-110 shadow-sm",
-  gold: "bg-gold text-[#0a1a33] hover:brightness-110 shadow-sm",
+  gold: "bg-gold text-[var(--texto-destaque)] hover:brightness-110 shadow-sm",
   outline: "border border-border bg-surface text-foreground hover:border-gold hover:text-gold",
   ghost: "text-muted hover:bg-surface-2 hover:text-foreground",
   danger: "bg-red text-white hover:brightness-110",

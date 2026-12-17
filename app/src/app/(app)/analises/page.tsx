@@ -69,7 +69,7 @@ export default async function AnalisesPage({ searchParams }: { searchParams: Pro
         <Card className="flex flex-wrap items-center gap-2 p-3">
           <div className="flex flex-wrap gap-1">
             {Object.entries(PERIODOS).map(([k, rot]) => (
-              <Link key={k} href={link(k as Periodo, canal)} scroll={false} className={cn("rounded-lg px-3 py-1.5 text-sm font-semibold", k === periodo ? "bg-gold text-[#0a1a33]" : "text-muted hover:bg-surface-2 hover:text-foreground")}>
+              <Link key={k} href={link(k as Periodo, canal)} scroll={false} className={cn("rounded-lg px-3 py-1.5 text-sm font-semibold", k === periodo ? "bg-gold text-[var(--texto-destaque)]" : "text-muted hover:bg-surface-2 hover:text-foreground")}>
                 {rot}
               </Link>
             ))}

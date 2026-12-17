@@ -28,7 +28,7 @@ export async function AvisoConexoes() {
               <span className="font-semibold">A conexão com o {mp} ({c.nome}) venceu.</span> Reconecte para voltar a receber pedidos e enviar notas.
               O que ficou pendente sincroniza sozinho.
             </p>
-            <a href={`/api/marketplaces/${c.marketplace}/conectar`} className="w-full rounded-lg bg-gold px-4 py-2 text-center font-semibold text-[#0a1a33] hover:opacity-90 sm:w-auto">
+            <a href={`/api/marketplaces/${c.marketplace}/conectar`} className="w-full rounded-lg bg-gold px-4 py-2 text-center font-semibold text-[var(--texto-destaque)] hover:opacity-90 sm:w-auto">
               Reconectar {mp}
             </a>
           </div>

@@ -285,7 +285,7 @@ export function Chat({
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuMobile(true)} aria-label="Conversas">
             <PanelLeft />
           </Button>
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0f3b66] to-[#06112a] text-[#e6c158]">
+          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0f3b66] to-[#06112a] text-[var(--destaque-claro)]">
             <Sparkles className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -299,7 +299,7 @@ export function Chat({
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {msgs.length === 0 ? (
             <div className="mx-auto grid max-w-3xl gap-6 py-6 text-center">
-              <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#0f3b66] to-[#06112a] text-[#e6c158] shadow-card">
+              <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#0f3b66] to-[#06112a] text-[var(--destaque-claro)] shadow-card">
                 <Sparkles className="size-8" />
               </div>
               <div>
@@ -552,7 +552,7 @@ function Mensagem({
   const texto = semMarcas(m.texto);
   return (
     <div className="flex gap-3">
-      <div className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0a1a33] text-[#e6c158]">
+      <div className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0a1a33] text-[var(--destaque-claro)]">
         {carregando ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}
       </div>
       <div className="grid min-w-0 flex-1 gap-3">

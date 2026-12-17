@@ -32,7 +32,7 @@ export function ProgressoTrazer({ inicial }: { inicial: EstadoTela }) {
             ? `Trazendo ${est.feitos} de ${est.total} (${pct}%) · ${est.criados.length} criado(s), ${est.ligados} anúncio(s) ligado(s)`
             : `Pronto: ${est.criados.length} produto(s) criado(s), ${est.ligados} anúncio(s) ligado(s).`}
           {!est.rodando ? (
-            <button type="button" onClick={() => router.refresh()} className="inline-flex items-center gap-1 rounded-lg bg-gold px-3 py-1 text-xs font-semibold text-[#0a1a33]">
+            <button type="button" onClick={() => router.refresh()} className="inline-flex items-center gap-1 rounded-lg bg-gold px-3 py-1 text-xs font-semibold text-[var(--texto-destaque)]">
               <RefreshCw className="size-3.5" /> Atualizar a lista
             </button>
           ) : null}

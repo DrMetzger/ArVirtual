@@ -39,7 +39,7 @@ export function ImagensField({ iniciais, produtoId, sku }: { iniciais: string[];
             >
               <img src={img.url} alt="" draggable={false} className="size-full object-cover" />
               {i === 0 ? (
-                <span className="absolute top-1.5 left-1.5 rounded-md bg-gold px-1.5 text-[10px] font-bold text-[#0a1a33]">CAPA</span>
+                <span className="absolute top-1.5 left-1.5 rounded-md bg-gold px-1.5 text-[10px] font-bold text-[var(--texto-destaque)]">CAPA</span>
               ) : (
                 <GripVertical className="absolute top-1.5 left-1 size-4 text-white drop-shadow opacity-70" />
               )}
@@ -75,7 +75,7 @@ export function ImagensField({ iniciais, produtoId, sku }: { iniciais: string[];
                   <ChevronRight className="size-4" />
                 </button>
               </div>
-              {img.arquivo ? <span className="absolute right-1.5 bottom-9 rounded bg-gold/90 px-1 text-[9px] font-bold text-[#0a1a33]">NOVA</span> : null}
+              {img.arquivo ? <span className="absolute right-1.5 bottom-9 rounded bg-gold/90 px-1 text-[9px] font-bold text-[var(--texto-destaque)]">NOVA</span> : null}
             </div>
           ))}
           <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-border text-muted transition hover:border-gold hover:text-gold">

@@ -23,14 +23,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section className="relative hidden overflow-hidden bg-sidebar p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="bg-grid absolute inset-0 opacity-[0.07]" aria-hidden />
         <div
-          className="absolute -right-32 -top-32 size-[28rem] rounded-full bg-[#d4af37]/20 blur-3xl"
+          className="absolute -right-32 -top-32 size-[28rem] rounded-full bg-[var(--destaque)]/20 blur-3xl"
           aria-hidden
         />
-        <div className="absolute -bottom-40 -left-20 size-[26rem] rounded-full bg-[#1a5f9e]/40 blur-3xl" aria-hidden />
+        <div className="absolute -bottom-40 -left-20 size-[26rem] rounded-full bg-[var(--marca)]/40 blur-3xl" aria-hidden />
         <MarcaEmpresa marca={marca} tamanho="lg" escuro className="relative" />
         <div className="relative max-w-md">
           <h1 className="font-display text-4xl font-extrabold leading-tight">
-            Do <span className="text-[#e6c158]">filamento</span> à <span className="text-[#e6c158]">nota fiscal</span>.
+            Do <span className="text-[var(--destaque-claro)]">filamento</span> à <span className="text-[var(--destaque-claro)]">nota fiscal</span>.
           </h1>
           <p className="mt-4 text-[#c9d6e8]">
             Catálogo, clientes, matriz fiscal, NF-e e anúncios em Mercado Livre, Shopee e Magalu num só lugar, com IA para ajudar no

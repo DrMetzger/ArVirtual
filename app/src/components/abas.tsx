@@ -18,7 +18,7 @@ export function Abas({ abas, inicial }: { abas: { id: string; rotulo: ReactNode;
             onClick={() => setAtiva(a.id)}
             className={cn(
               "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors sm:gap-1.5 sm:rounded-xl sm:px-3 sm:py-2 sm:text-sm [&_span]:size-4 sm:[&_span]:size-5",
-              ativa === a.id ? "border-gold bg-gold text-[#0a1a33]" : "border-border bg-surface text-muted hover:text-foreground",
+              ativa === a.id ? "border-gold bg-gold text-[var(--texto-destaque)]" : "border-border bg-surface text-muted hover:text-foreground",
             )}
           >
             {a.rotulo}

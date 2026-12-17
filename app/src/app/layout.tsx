@@ -23,11 +23,19 @@ export const viewport: Viewport = {
 // Aplica o tema salvo antes da pintura, evitando o "piscar" do tema errado.
 const themeScript = `(function(){try{var t=localStorage.getItem("arv-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Cores da marca do cliente (Configurações › Empresa) por cima das padrão do globals.css.
+  let cores = "";
+  if (process.env.DATABASE_URL) {
+    const { identidade } = await import("@/lib/identidade");
+    const id = await identidade();
+    cores = `html:root{--marca:${id.corPrincipal};--destaque:${id.corDestaque}}`;
+  }
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {cores ? <style dangerouslySetInnerHTML={{ __html: cores }} /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
