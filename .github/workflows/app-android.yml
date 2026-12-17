@@ -57,7 +57,7 @@ jobs:
       - name: Nome, ícone e endereço do cliente
         id: marca
         run: |
-          INFO="$(curl -fsS -m 30 "https://$APP_HOST/logo-empresa/info")"
+          INFO="$(curl -fsS -m 30 --retry 6 --retry-all-errors --retry-delay 15 "https://$APP_HOST/logo-empresa/info")"
           NOME="$(echo "$INFO" | jq -r '.nome' | tr -d '\n\r' | cut -c1-30)"
           ASSINATURA="$(echo "$INFO" | jq -r '.assinatura')"
           ATUAL="$($SSH "cd $VM_DIR && docker compose exec -T app cat /app/uploads/app/arvirtual.json" 2>/dev/null | jq -r '.marca // ""' 2>/dev/null || true)"
@@ -73,7 +73,7 @@ jobs:
           echo "APP_ID=$ID" >> "$GITHUB_ENV"
           # Ícone: o logo da empresa num quadrado branco (sem logo: as iniciais, já prontas).
           sudo apt-get install -y -qq imagemagick librsvg2-bin >/dev/null
-          curl -fsS -m 30 "https://$APP_HOST/logo-empresa" -o "$RUNNER_TEMP/logo"
+          curl -fsS -m 30 --retry 6 --retry-all-errors --retry-delay 15 "https://$APP_HOST/logo-empresa" -o "$RUNNER_TEMP/logo"
           if [ "$(file -b --mime-type "$RUNNER_TEMP/logo")" = "image/svg+xml" ]; then
             rsvg-convert -w 512 -h 512 "$RUNNER_TEMP/logo" -o "$RUNNER_TEMP/base.png"
           else
