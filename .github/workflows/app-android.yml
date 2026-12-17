@@ -71,16 +71,16 @@ jobs:
           if [ "$APP_HOST" = "app.arvirtual.com.br" ]; then ID=br.com.arvirtual.app; else
             ID="$(echo "$APP_HOST" | tr 'A-Z-' 'a-z_' | tr '.' '\n' | sed 's/^\([0-9]\)/x\1/' | tac | paste -sd.)"; fi
           echo "APP_ID=$ID" >> "$GITHUB_ENV"
-          # Ícone: o logo da empresa num quadrado branco de cantos arredondados (sem logo: as iniciais, já prontas).
+          # Ícone: o logo da empresa num quadrado branco (sem logo: as iniciais, já prontas).
           sudo apt-get install -y -qq imagemagick librsvg2-bin >/dev/null
           curl -fsS -m 30 "https://$APP_HOST/logo-empresa" -o "$RUNNER_TEMP/logo"
           if [ "$(file -b --mime-type "$RUNNER_TEMP/logo")" = "image/svg+xml" ]; then
             rsvg-convert -w 512 -h 512 "$RUNNER_TEMP/logo" -o "$RUNNER_TEMP/base.png"
           else
-            convert "$RUNNER_TEMP/logo" -background white -alpha remove -fuzz 6% -trim +repage -resize 420x420 \
-              -gravity center -extent 512x512 "$RUNNER_TEMP/quadrado.png"
-            convert "$RUNNER_TEMP/quadrado.png" \( -size 512x512 xc:none -fill white -draw "roundrectangle 0,0,511,511,110,110" \) \
-              -compose DstIn -composite "$RUNNER_TEMP/base.png"
+            # O servidor já entrega o logo limpo (fundo branco liso, sem quadriculado). Quadrado branco inteiro:
+            # o próprio Android dá o formato (arredondado, círculo...) conforme o celular.
+            convert "$RUNNER_TEMP/logo" -background white -alpha remove -resize 380x380 \
+              -gravity center -extent 512x512 "$RUNNER_TEMP/base.png"
           fi
           for t in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             convert "$RUNNER_TEMP/base.png" -resize "${t#*:}x${t#*:}" "android/app/src/main/res/mipmap-${t%%:*}/ic_launcher.png"
