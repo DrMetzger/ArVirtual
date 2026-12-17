@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int PERMISSOES = 2;
 
     private WebView web;
+    private AberturaView abertura;
     private ValueCallback<Uri[]> arquivosPendentes;
     /** Última localização conhecida (enviada ao ERP pela ponte; Configurações › Aparelhos). */
     private volatile Location local;
@@ -87,7 +88,14 @@ public class MainActivity extends Activity {
             v.setPadding(esq, topo, dir, baixo);
             return insets;
         });
-        setContentView(moldura);
+        // Abertura animada só ao abrir o app (não ao voltar de outra tela); fica por cima de tudo, tela inteira.
+        FrameLayout raiz = new FrameLayout(this);
+        raiz.addView(moldura, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (estado == null) {
+            abertura = new AberturaView(this);
+            raiz.addView(abertura, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        setContentView(raiz);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -119,7 +127,13 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                if (abertura != null) abertura.pronto();
+            }
+
+            @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError erro) {
+                if (abertura != null) abertura.pronto();
                 if (req.isForMainFrame()) mostrarSemConexao(req.getUrl().toString());
             }
         });

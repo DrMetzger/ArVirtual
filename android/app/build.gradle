@@ -4,9 +4,9 @@ plugins {
 
 // Versão vem do build (número da execução no GitHub Actions); local = 1.
 def numero = (System.getenv("VERSAO_APP") ?: "1") as Integer
-// Cada cliente tem o seu app: endereço do ERP, nome e ícone vêm do servidor dele (workflow app-android.yml).
+// O app é da ArVirtual (nome e ícone iguais para todos); o endereço do sistema vem do build (workflow app-android.yml).
 def hostErp = System.getenv("APP_HOST") ?: "app.arvirtual.com.br"
-def nomeApp = System.getenv("APP_NOME") ?: "Gestão"
+def nomeApp = "ArVirtual"
 def idApp = System.getenv("APP_ID") ?: "br.com.arvirtual.app"
 
 android {

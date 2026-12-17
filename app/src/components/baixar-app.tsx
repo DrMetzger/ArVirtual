@@ -9,11 +9,10 @@ const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`
 export function BaixarApp({ info, className }: { info: InfoApp; className?: string }) {
   return (
     <div className={cn("flex items-center gap-4 rounded-2xl border border-border bg-surface p-4", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-empresa" alt="" width={56} height={56} className="size-14 shrink-0 rounded-[14px] bg-white object-contain p-1 shadow-md" />
+      <Image src="/app-android.png" alt="" width={56} height={56} className="shrink-0 rounded-[14px] shadow-md" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm font-bold">
-          <Smartphone className="size-4 text-gold" /> App para Android
+          <Smartphone className="size-4 text-gold" /> App ArVirtual para Android
         </p>
         <p className="text-xs text-muted">
           Versão {info.versao}

@@ -29,5 +29,5 @@ export async function proxy(req: NextRequest) {
 export const config = {
   // Fora: arquivos estáticos, imagens de produto (públicas p/ marketplaces), a checagem de saúde e as
   // rotas internas (chamadas pelo próprio servidor, com chave própria) e os avisos dos marketplaces.
-  matcher: ["/((?!_next/|api/health|api/interno/|api/marketplaces/[^/]+/notificacoes|uploads/|marcas/|favicon.ico|icon.png|apple-icon.png|logo).*)"],
+  matcher: ["/((?!_next/|api/health|api/interno/|api/marketplaces/[^/]+/notificacoes|uploads/|marcas/|favicon.ico|icon.png|apple-icon.png|app-android.png|logo).*)"],
 };
