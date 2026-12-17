@@ -42,7 +42,14 @@ async function verify<T>(token: string | undefined, aud: Aud): Promise<T | null>
   }
 }
 
-export const signSession = (payload: SessionPayload) => sign(payload, "sessao", MAX_AGE_S);
+export const signSession = (payload: SessionPayload) => sign({ sub: payload.sub, nome: payload.nome, papel: payload.papel }, "sessao", MAX_AGE_S);
+
+/**
+ * Sessão deslizante: quem está usando (navegador ou o app do celular, que consulta os pedidos a cada ~15 min)
+ * ganha mais 7 dias. Renova no máximo a cada 12 h. Sem isso o login vencia 7 dias depois de entrar e o
+ * celular parava de avisar os pedidos sem ninguém perceber.
+ */
+export const precisaRenovar = (s: SessionPayload & { iat?: number }) => !s.iat || Date.now() / 1000 - s.iat > 12 * 3600;
 export const verifySession = (token: string | undefined) => verify<SessionPayload>(token, "sessao");
 
 export const signPending = (payload: PendingPayload) => sign(payload, "2fa", PENDING_MAX_AGE_S);

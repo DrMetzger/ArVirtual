@@ -32,8 +32,8 @@ import java.nio.charset.StandardCharsets;
 public class VerificarPedidos extends JobService {
     static final String CANAL = "pedidos";
     private static final int JOB = 1;
-    private static final String URL_NOVIDADES = "https://app.arvirtual.com.br/api/aparelhos/novidades";
-    private static final String URL_MAGALU_ERP = "https://app.arvirtual.com.br/api/aparelhos/magalu";
+    private static final String URL_NOVIDADES = "https://" + BuildConfig.HOST + "/api/aparelhos/novidades";
+    private static final String URL_MAGALU_ERP = "https://" + BuildConfig.HOST + "/api/aparelhos/magalu";
     private static final String URL_LOGIN_MAGALU = "https://id.magalu.com/oauth/token";
     private static final String PENDENTE_MAGALU = "magalu_pendente";
 
@@ -89,7 +89,7 @@ public class VerificarPedidos extends JobService {
         corpo.put("desde", desde);
         if (esperar) corpo.put("esperar", true);
 
-        String cookieErp = CookieManager.getInstance().getCookie("https://app.arvirtual.com.br");
+        String cookieErp = CookieManager.getInstance().getCookie("https://" + BuildConfig.HOST);
         devolverMagalu(ctx, cookieErp);
         HttpURLConnection con = (HttpURLConnection) new URL(URL_NOVIDADES).openConnection();
         con.setRequestMethod("POST");
@@ -98,12 +98,16 @@ public class VerificarPedidos extends JobService {
         con.setDoOutput(true);
         con.setRequestProperty("Content-Type", "application/json");
         con.setRequestProperty("User-Agent", "ArVirtualApp/" + BuildConfig.VERSION_NAME + " aparelho/" + Aparelho.id(ctx));
-        String cookie = CookieManager.getInstance().getCookie("https://app.arvirtual.com.br");
+        String cookie = CookieManager.getInstance().getCookie("https://" + BuildConfig.HOST);
         if (cookie != null) con.setRequestProperty("Cookie", cookie);
         try (OutputStream out = con.getOutputStream()) {
             out.write(corpo.toString().getBytes(StandardCharsets.UTF_8));
         }
-        if (con.getResponseCode() != 200) return; // sem login (401) ou aparelho bloqueado (403)
+        int status = con.getResponseCode();
+        guardarCookies(con);
+        if (status == 401) { avisarSemLogin(ctx, podeNotificar); return; }
+        if (status != 200) return; // aparelho bloqueado (403) ou servidor fora
+        Aparelho.prefs(ctx).edit().putBoolean("avisou_sem_login", false).apply();
         JSONObject r = new JSONObject(ler(con.getInputStream()));
         renovarMagalu(ctx, r.optJSONArray("magalu"), cookie);
         Aparelho.prefs(ctx).edit().putLong("desde", r.optLong("agora", System.currentTimeMillis())).apply();
@@ -116,6 +120,22 @@ public class VerificarPedidos extends JobService {
         }
     }
 
+    /** O servidor renova o login de quem está usando (Set-Cookie): guarda no app para o login não vencer. */
+    private static void guardarCookies(HttpURLConnection con) {
+        java.util.List<String> novos = con.getHeaderFields().get("Set-Cookie");
+        if (novos == null || novos.isEmpty()) return;
+        CookieManager cm = CookieManager.getInstance();
+        for (String c : novos) cm.setCookie("https://" + BuildConfig.HOST, c);
+        cm.flush();
+    }
+
+    /** Login do app venceu: avisa uma vez (senão os avisos de pedido param em silêncio). */
+    private static void avisarSemLogin(Context ctx, boolean podeNotificar) {
+        if (!podeNotificar || Aparelho.prefs(ctx).getBoolean("avisou_sem_login", false)) return;
+        Aparelho.prefs(ctx).edit().putBoolean("avisou_sem_login", true).apply();
+        mostrar(ctx, "sem-login", "Entre no app de novo", "O login expirou: abra o app e entre para voltar a receber os avisos de pedido.", "/");
+    }
+
     /**
      * Notificação de pedido (a do push e a da consulta usam esta). O mesmo pedido tem o mesmo id: se chegar pelos dois
      * caminhos, aparece uma vez só. Tocar abre o pedido no app.
@@ -126,7 +146,7 @@ public class VerificarPedidos extends JobService {
         criarCanal(ctx);
         Intent abrir = new Intent(ctx, MainActivity.class)
                 .setAction(Intent.ACTION_VIEW)
-                .setData(Uri.parse("https://app.arvirtual.com.br" + (link.isEmpty() ? "/pedidos" : link)))
+                .setData(Uri.parse("https://" + BuildConfig.HOST + (link.isEmpty() ? "/pedidos" : link)))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int id = ("pedido-" + pedidoId).hashCode();
         PendingIntent toque = PendingIntent.getActivity(ctx, id, abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySession } from "@/lib/session";
+import { precisaRenovar, SESSION_COOKIE, sessionCookieOptions, signSession, verifySession } from "@/lib/session";
 
 // Checagem otimista: sem sessão válida, manda para o login.
 // A autorização de verdade acontece em requireUser() nas páginas, ações e rotas.
@@ -21,7 +21,9 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (session && isLogin) return NextResponse.redirect(new URL("/", req.url));
-  return NextResponse.next();
+  const res = NextResponse.next();
+  if (session && precisaRenovar(session)) res.cookies.set(SESSION_COOKIE, await signSession(session), sessionCookieOptions);
+  return res;
 }
 
 export const config = {

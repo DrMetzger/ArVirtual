@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícone da notificação (o Android pinta de branco): cubo 3D da ArVirtual, diferente da sacola de lojas. -->
+<!-- Ícone da notificação (o Android pinta de branco): cubo 3D, diferente da sacola de lojas. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

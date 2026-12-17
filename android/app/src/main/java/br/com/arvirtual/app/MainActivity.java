@@ -34,11 +34,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * App Android do ERP ArVirtual: abre o sistema (app.arvirtual.com.br) numa tela própria, com login guardado,
+ * App Android do ERP: abre o sistema do cliente (BuildConfig.HOST) numa tela própria, com login guardado,
  * envio de fotos/arquivos, downloads e links externos (Shopee, Mercado Livre, WhatsApp) abrindo no app certo.
  */
 public class MainActivity extends Activity {
-    private static final String HOST = "app.arvirtual.com.br";
+    private static final String HOST = BuildConfig.HOST;
     private static final String INICIO = "https://" + HOST + "/";
     private static final int ESCOLHER_ARQUIVO = 1;
 
@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         VerificarPedidos.agendar(this);
         // Push na hora (Firebase): registra este celular no ERP.
         Push.registrar(this);
-        // A antiga conexão permanente mostrava uma notificação "ArVirtual" vazia (ao reiniciar o celular): saiu de vez.
+        // A antiga conexão permanente mostrava uma notificação vazia (ao reiniciar o celular): saiu de vez.
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             nm.cancel(4242);

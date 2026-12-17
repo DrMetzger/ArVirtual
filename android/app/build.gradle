@@ -4,17 +4,24 @@ plugins {
 
 // Versão vem do build (número da execução no GitHub Actions); local = 1.
 def numero = (System.getenv("VERSAO_APP") ?: "1") as Integer
+// Cada cliente tem o seu app: endereço do ERP, nome e ícone vêm do servidor dele (workflow app-android.yml).
+def hostErp = System.getenv("APP_HOST") ?: "app.arvirtual.com.br"
+def nomeApp = System.getenv("APP_NOME") ?: "Gestão"
+def idApp = System.getenv("APP_ID") ?: "br.com.arvirtual.app"
 
 android {
     namespace "br.com.arvirtual.app"
     compileSdk 35
 
     defaultConfig {
-        applicationId "br.com.arvirtual.app"
+        applicationId idApp
         minSdk 24
         targetSdk 35
         versionCode numero
         versionName "1.0.${numero}"
+        buildConfigField "String", "HOST", "\"${hostErp}\""
+        resValue "string", "app_name", nomeApp.replace("'", "\\'")
+        manifestPlaceholders = [hostErp: hostErp]
     }
 
     // Assinatura: a mesma chave sempre (senão o Android não deixa atualizar por cima). Fica guardada na VM.

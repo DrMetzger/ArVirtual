@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
  * Android congela). Os dados do projeto Firebase vêm do ERP (Configurações), então o APK não carrega arquivo nenhum.
  */
 final class Push {
-    private static final String BASE = "https://app.arvirtual.com.br/api/aparelhos/push";
+    private static final String BASE = "https://" + BuildConfig.HOST + "/api/aparelhos/push";
 
     private Push() {}
 
@@ -90,7 +90,7 @@ final class Push {
         con.setConnectTimeout(20000);
         con.setReadTimeout(30000);
         con.setRequestProperty("User-Agent", "ArVirtualApp/" + BuildConfig.VERSION_NAME);
-        String cookie = CookieManager.getInstance().getCookie("https://app.arvirtual.com.br");
+        String cookie = CookieManager.getInstance().getCookie("https://" + BuildConfig.HOST);
         if (cookie != null) con.setRequestProperty("Cookie", cookie);
         return con;
     }
