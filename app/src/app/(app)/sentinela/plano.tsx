@@ -68,7 +68,7 @@ function ItemCard({ item, indice, relatorioId, aoIniciar }: { item: ItemPlano; i
     <Card>
       <div className="grid gap-1 border-b border-border p-5">
         <p className="flex flex-wrap items-start gap-2">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold text-sm font-extrabold text-[#0a1a33]">{indice + 1}</span>
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold text-sm font-extrabold text-[var(--texto-destaque)]">{indice + 1}</span>
           <span className="min-w-0 flex-1 text-base font-bold">{item.produto}</span>
         </p>
         <p className="flex flex-wrap gap-2 pl-9 text-xs">

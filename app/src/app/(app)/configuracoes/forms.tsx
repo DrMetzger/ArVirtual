@@ -137,6 +137,12 @@ export function EmpresaForm({ empresa }: { empresa: Empresa | null }) {
           <Field label="Slogan (opcional)" hint="Aparece sob o nome no menu, no login e nos e-mails." className="sm:col-span-2">
             <Input name="slogan" defaultValue={empresa?.slogan} maxLength={40} />
           </Field>
+          <Field label="Cor principal da marca" hint="Botões e links (tema claro) e o fundo do menu." className="sm:col-span-2">
+            <Input name="corPrincipal" type="color" defaultValue={empresa?.corPrincipal || "#1a5f9e"} className="h-10 cursor-pointer p-1" />
+          </Field>
+          <Field label="Cor de destaque" hint="Realces, ícone ativo do menu e botões no tema escuro." className="sm:col-span-2">
+            <Input name="corDestaque" type="color" defaultValue={empresa?.corDestaque || "#d4af37"} className="h-10 cursor-pointer p-1" />
+          </Field>
           <Field label="Inscrição estadual" className="sm:col-span-2">
             <Input
               name="inscricaoEstadual"

@@ -2,22 +2,29 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Claro: azul da marca. Escuro: azul-marinho com dourado e o vermelho dos pontos do logo. */
+/*
+ * Cores da marca do cliente: --marca (principal) e --destaque vêm de Configurações › Empresa
+ * (o layout raiz injeta os valores). Claro: botões na cor principal. Escuro: destaque nos botões e realces.
+ */
 :root {
+  --marca: #1a5f9e;
+  --destaque: #d4af37;
+  --destaque-claro: color-mix(in oklab, var(--destaque) 82%, white);
+  --texto-destaque: #0a1a33;
   --background: #f4f7fb;
   --surface: #ffffff;
   --surface-2: #eef3f9;
   --foreground: #10223a;
   --muted: #5a6b82;
   --border: #dbe4ef;
-  --primary: #1a5f9e;
-  --primary-strong: #0f3b66;
+  --primary: var(--marca);
+  --primary-strong: color-mix(in oklab, var(--marca) 70%, black);
   --primary-fg: #ffffff;
-  --gold: #b88a1e;
+  --gold: color-mix(in oklab, var(--destaque) 80%, black);
   --red: #d6343a;
   --green: #15803d;
-  --ring: #1a5f9e;
-  --sidebar: #0c2748;
+  --ring: var(--marca);
+  --sidebar: color-mix(in oklab, var(--marca) 32%, #050d1c);
   --sidebar-fg: #c9d6e8;
   --sidebar-active: #ffffff;
   --shadow: 0 1px 2px rgb(16 34 58 / 0.04), 0 8px 24px rgb(16 34 58 / 0.06);
@@ -30,22 +37,22 @@
 }
 
 [data-theme="dark"] {
-  --background: #06112a;
-  --surface: #0c1d3d;
-  --surface-2: #11264b;
+  --background: color-mix(in oklab, var(--marca) 14%, #030812);
+  --surface: color-mix(in oklab, var(--marca) 20%, #071022);
+  --surface-2: color-mix(in oklab, var(--marca) 26%, #0a162c);
   --foreground: #eaf0f8;
   --muted: #9fb0c8;
-  --border: #1d3761;
-  --primary: #d4af37;
-  --primary-strong: #f0cf6a;
-  --primary-fg: #0a1a33;
-  --gold: #e6c158;
+  --border: color-mix(in oklab, var(--marca) 34%, #122544);
+  --primary: var(--destaque);
+  --primary-strong: var(--destaque-claro);
+  --primary-fg: var(--texto-destaque);
+  --gold: var(--destaque-claro);
   --red: #ef4b51;
   --green: #4ade80;
-  --ring: #d4af37;
-  --sidebar: #040b1d;
+  --ring: var(--destaque);
+  --sidebar: color-mix(in oklab, var(--marca) 10%, #02060f);
   --sidebar-fg: #9fb0c8;
-  --sidebar-active: #e6c158;
+  --sidebar-active: var(--destaque-claro);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
   --mp-mercadolivre: #ad8c00;
   --mp-magalu: #3d8be8;

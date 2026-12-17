@@ -87,6 +87,9 @@ export const empresa = pgTable("empresa", {
   marca: text("marca").notNull().default(""),
   /** Frase curta sob o nome da empresa no menu e no login (opcional). */
   slogan: text("slogan").notNull().default(""),
+  /** Cores da marca (#rrggbb): principal (botões, links) e destaque (realces, tema escuro). Vazio = padrão. */
+  corPrincipal: text("cor_principal").notNull().default(""),
+  corDestaque: text("cor_destaque").notNull().default(""),
   /** Logo da empresa (PNG/JPG na pasta de uploads): menu, login, e-mails, ícone do navegador e DANFE. */
   logoArquivo: text("logo_arquivo").notNull().default(""),
   /** % de crédito de ICMS do Simples (CSOSN 101/201), se houver. */

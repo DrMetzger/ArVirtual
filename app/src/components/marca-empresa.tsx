@@ -4,7 +4,8 @@ export type DadosMarca = { nome: string; slogan: string; logo: string | null; in
 
 /**
  * Logo e nome da empresa cliente (Configurações › Empresa). Sem logo, mostra as iniciais num selo.
- * O logo fica numa plaquinha branca: funciona em qualquer fundo (menu escuro, tema claro ou escuro).
+ * O logo fica inteiro num quadrado branco (funciona em qualquer fundo); o nome quebra em duas linhas
+ * em vez de ser cortado.
  */
 export function MarcaEmpresa({
   marca,
@@ -20,38 +21,35 @@ export function MarcaEmpresa({
   soLogo?: boolean;
   className?: string;
 }) {
-  const caixa = tamanho === "lg" ? "h-12 min-w-12 max-w-32" : "h-10 min-w-10 max-w-20";
+  const quadrado = tamanho === "lg" ? "size-14" : "size-11";
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       {marca.logo ? (
-        <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-sm", caixa)}>
+        <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-sm", quadrado)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={marca.logo} alt={marca.nome} className="max-h-full max-w-full object-contain" />
+          <img src={marca.logo} alt={marca.nome} className="size-full object-contain" />
         </span>
       ) : (
         <span
-          className={cn(
-            "grid shrink-0 place-items-center rounded-xl bg-primary font-display font-extrabold text-white",
-            tamanho === "lg" ? "size-12 text-lg" : "size-10 text-base",
-          )}
+          className={cn("grid shrink-0 place-items-center rounded-xl bg-primary font-display font-extrabold text-primary-fg", quadrado, tamanho === "lg" ? "text-lg" : "text-base")}
           aria-hidden
         >
           {marca.iniciais}
         </span>
       )}
       {soLogo ? null : (
-        <div className="min-w-0 leading-none">
+        <div className="min-w-0">
           <p
             className={cn(
-              "truncate font-display font-extrabold tracking-wide uppercase",
-              tamanho === "lg" ? "text-xl" : "text-base",
+              "line-clamp-2 font-display leading-tight font-extrabold tracking-wide break-words uppercase",
+              tamanho === "lg" ? "text-xl" : marca.nome.length > 14 ? "text-sm" : "text-base",
               escuro ? "text-white" : "text-foreground",
             )}
           >
             {marca.nome}
           </p>
           {marca.slogan ? (
-            <p className={cn("mt-1 truncate font-semibold uppercase tracking-[0.2em] text-[#e6c158]", tamanho === "lg" ? "text-[11px]" : "text-[9px]")}>
+            <p className={cn("mt-0.5 line-clamp-2 leading-tight font-semibold tracking-wide text-[var(--destaque-claro)] uppercase", tamanho === "lg" ? "text-[11px]" : "text-[9px]")}>
               {marca.slogan}
             </p>
           ) : null}

@@ -113,7 +113,7 @@ export function ImportarLink() {
                 e.preventDefault();
                 alert("Arraste este botão para a barra de favoritos do navegador. Depois, abra o anúncio e clique nele lá.");
               }}
-              className="inline-flex cursor-grab items-center gap-2 rounded-xl bg-[#0a1a33] px-4 py-2 font-bold text-[#e6c158] shadow"
+              className="inline-flex cursor-grab items-center gap-2 rounded-xl bg-[#0a1a33] px-4 py-2 font-bold text-[var(--destaque-claro)] shadow"
             >
               <Bookmark className="size-4" /> Copiar para o ERP
             </a>

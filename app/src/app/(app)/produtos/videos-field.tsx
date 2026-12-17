@@ -63,7 +63,7 @@ export function VideosField({ iniciais, produtoId, sku }: { iniciais: string[]; 
                     setDuracoes((x) => ({ ...x, [v.chave]: d }));
                   }}
                 />
-                {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-md bg-gold px-1.5 text-[10px] font-bold text-[#0a1a33]">SHOPEE</span> : null}
+                {i === 0 ? <span className="absolute top-1.5 left-1.5 rounded-md bg-gold px-1.5 text-[10px] font-bold text-[var(--texto-destaque)]">SHOPEE</span> : null}
                 <button type="button" onClick={() => m.remover(i)} className={cn(botao, "absolute top-1.5 right-1.5")} aria-label="Remover vídeo">
                   <X className="size-3.5" />
                 </button>

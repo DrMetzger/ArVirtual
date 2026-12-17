@@ -42,7 +42,7 @@ export function ErroPagina({ error, reset }: { error: Error & { digest?: string 
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-[#0a1a33] hover:brightness-110"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-gold px-4 text-sm font-semibold text-[var(--texto-destaque)] hover:brightness-110"
           >
             <RefreshCw className="size-4" /> Recarregar
           </button>

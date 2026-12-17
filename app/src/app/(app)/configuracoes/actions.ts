@@ -32,6 +32,8 @@ const EmpresaSchema = z.object({
   nomeFantasia: str.default(""),
   marca: str.max(60).default("").transform((s) => s.toUpperCase()),
   slogan: str.max(40).default(""),
+  corPrincipal: str.regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida").default(""),
+  corDestaque: str.regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida").default(""),
   cnpj: str.transform(onlyDigits).refine(isValidCnpj, "CNPJ inválido"),
   inscricaoEstadual: str.default(""),
   inscricaoMunicipal: str.default(""),

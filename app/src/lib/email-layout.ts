@@ -44,7 +44,7 @@ export async function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: s
   const id = await identidade();
   const selo = id.logoArquivo
     ? `<div style="background:#ffffff;border-radius:10px;padding:4px"><img src="cid:${CID_LOGO}" width="64" alt="${esc(id.nome)}" style="display:block;border:0;width:64px;height:auto"></div>`
-    : `<div style="width:44px;height:44px;line-height:44px;border-radius:10px;background:#1a5f9e;font:800 18px/44px 'Segoe UI',Arial,sans-serif;color:#ffffff;text-align:center">${esc(iniciaisDe(id.nome))}</div>`;
+    : `<div style="width:44px;height:44px;line-height:44px;border-radius:10px;background:${id.corPrincipal};font:800 18px/44px 'Segoe UI',Arial,sans-serif;color:#ffffff;text-align:center">${esc(iniciaisDe(id.nome))}</div>`;
   const local = [id.nome, id.cidade ? `${id.cidade} (${id.uf})` : "", id.telefone].filter(Boolean).map(esc).join(" · ");
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(titulo)}</title></head>
@@ -52,15 +52,15 @@ export async function layoutEmail({ titulo, resumo, corpo, rodape }: { titulo: s
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(resumo)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f7"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe4ef">
-<tr><td style="background:#0b1f3a;background-image:linear-gradient(135deg,#0f3b66,#06112a);padding:22px 28px">
+<tr><td style="background:#0b1f3a;padding:22px 28px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="padding-right:14px;vertical-align:middle">${selo}</td>
 <td style="vertical-align:middle;border-left:1px solid rgba(255,255,255,.18);padding-left:14px">
 <div style="font:800 20px/1.1 'Segoe UI',Arial,sans-serif;color:#ffffff;letter-spacing:2px">${esc(id.nome.toUpperCase())}</div>
-${id.slogan ? `<div style="font:600 10px/1.4 'Segoe UI',Arial,sans-serif;color:#e6c158;letter-spacing:2.5px;margin-top:3px">${esc(id.slogan.toUpperCase())}</div>` : ""}
+${id.slogan ? `<div style="font:600 10px/1.4 'Segoe UI',Arial,sans-serif;color:${id.corDestaque};letter-spacing:2.5px;margin-top:3px">${esc(id.slogan.toUpperCase())}</div>` : ""}
 </td></tr></table>
 </td></tr>
-<tr><td style="height:4px;background:#d4af37;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="height:4px;background:${id.corDestaque};font-size:0;line-height:0">&nbsp;</td></tr>
 <tr><td style="padding:32px 28px 12px">
 <h1 style="margin:0 0 18px;font:700 22px/1.3 'Segoe UI',Arial,sans-serif;color:#0b1f3a">${esc(titulo)}</h1>
 ${corpo}

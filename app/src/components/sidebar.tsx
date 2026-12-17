@@ -139,7 +139,7 @@ const ativo = (pathname: string, href: string) => casa(pathname, href) && !TODOS
 
 function Brand({ marca, recolhido }: { marca: DadosMarca; recolhido?: boolean }) {
   return (
-    <Link href="/" className={cn("flex min-w-0 items-center", recolhido ? "justify-center" : "px-2")} title={marca.nome}>
+    <Link href="/" className={cn("flex min-w-0 items-center", recolhido ? "justify-center" : "pr-5 pl-1")} title={marca.nome}>
       <MarcaEmpresa marca={marca} escuro soLogo={recolhido} />
     </Link>
   );
@@ -164,7 +164,7 @@ function Link_({ item, recolhido, sub, onNavigate }: { item: Item; recolhido?: b
       {item.imagem ? (
         <img src={item.imagem} alt="" className={cn("shrink-0 rounded bg-white object-contain p-px", sub ? "size-4" : "size-[18px]", !on && "opacity-80 group-hover:opacity-100")} />
       ) : (
-        <Icon className={cn(sub ? "size-4" : "size-[18px]", on ? "text-[#e6c158]" : "opacity-70 group-hover:opacity-100")} />
+        <Icon className={cn(sub ? "size-4" : "size-[18px]", on ? "text-[var(--destaque-claro)]" : "opacity-70 group-hover:opacity-100")} />
       )}
       {recolhido ? null : item.label}
       {!recolhido && item.selo ? <span className="ml-auto rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-fg">{item.selo}</span> : null}
@@ -207,7 +207,7 @@ function GrupoNav({ grupo, recolhido, onNavigate }: { grupo: Grupo; recolhido?: 
         )}
       >
         {dentro ? <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-[#ef4b51]" /> : null}
-        <Icon className={cn("size-[18px]", dentro ? "text-[#e6c158]" : "opacity-70 group-hover:opacity-100")} />
+        <Icon className={cn("size-[18px]", dentro ? "text-[var(--destaque-claro)]" : "opacity-70 group-hover:opacity-100")} />
         {recolhido ? null : (
           <>
             <span className="flex-1 text-left">{grupo.label}</span>
@@ -219,7 +219,7 @@ function GrupoNav({ grupo, recolhido, onNavigate }: { grupo: Grupo; recolhido?: 
       {recolhido ? (
         aberto ? (
           <div className="absolute top-0 left-full z-50 ml-3 w-52 rounded-xl border border-white/10 bg-sidebar p-2 shadow-2xl">
-            <p className="px-3 pt-1 pb-2 text-[10px] font-semibold tracking-[0.2em] text-[#e6c158] uppercase">{grupo.label}</p>
+            <p className="px-3 pt-1 pb-2 text-[10px] font-semibold tracking-[0.2em] text-[var(--destaque-claro)] uppercase">{grupo.label}</p>
             {grupo.itens.map((i) => (
               <Link_ key={i.href} item={i} onNavigate={onNavigate} />
             ))}
@@ -265,7 +265,7 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
             recolhido ? "justify-center px-0" : "px-3",
           )}
         >
-          <Smartphone className="size-[18px] text-[#e6c158] opacity-90 group-hover:opacity-100" />
+          <Smartphone className="size-[18px] text-[var(--destaque-claro)] opacity-90 group-hover:opacity-100" />
           {recolhido ? null : (
             <span className="flex-1">
               App Android <span className="text-xs text-sidebar-fg/70">v{appAndroid}</span>
@@ -276,7 +276,7 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
       <Link_ item={CONFIGURACOES} recolhido={recolhido} onNavigate={onNavigate} />
       <div className={cn("flex items-center gap-3 rounded-xl bg-white/5", recolhido ? "flex-col p-2" : "p-3")}>
         <div
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d4af37] text-sm font-bold text-[#0a1a33]"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--destaque)] text-sm font-bold text-[var(--texto-destaque)]"
           title={recolhido ? `${usuario.nome} (${usuario.papel})` : undefined}
         >
           {usuario.iniciais}
@@ -289,7 +289,7 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
             <p className="text-xs capitalize text-sidebar-fg">{usuario.papel}</p>
           </div>
         )}
-        <ThemeToggle className="border-white/10 bg-transparent text-white hover:text-[#e6c158]" />
+        <ThemeToggle className="border-white/10 bg-transparent text-white hover:text-[var(--destaque-claro)]" />
         <form action={logout}>
           <button type="submit" className="grid size-9 place-items-center rounded-lg text-sidebar-fg hover:text-[#ef4b51]" title="Sair">
             <LogOut className="size-4" />
@@ -339,7 +339,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={alternar}
-          className="absolute top-6 -right-3 grid size-6 place-items-center rounded-full border border-white/15 bg-sidebar text-sidebar-fg shadow-md hover:text-[#e6c158]"
+          className="absolute top-6 -right-3 grid size-6 place-items-center rounded-full border border-white/15 bg-sidebar text-sidebar-fg shadow-md hover:text-[var(--destaque-claro)]"
           title={recolhido ? "Expandir menu" : "Recolher menu"}
           aria-label={recolhido ? "Expandir menu" : "Recolher menu"}
         >

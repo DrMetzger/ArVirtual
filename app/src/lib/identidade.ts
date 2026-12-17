@@ -15,6 +15,9 @@ export type Identidade = {
   /** Marca própria dos produtos (Marca/Fabricante nos anúncios), em maiúsculas. */
   marca: string;
   slogan: string;
+  /** Cores da marca (#rrggbb). */
+  corPrincipal: string;
+  corDestaque: string;
   /** Endereço público do logo, ou null (aí mostra as iniciais). */
   logo: string | null;
   logoArquivo: string;
@@ -25,6 +28,9 @@ export type Identidade = {
 };
 
 const PADRAO = "Minha empresa";
+const COR = /^#[0-9a-fA-F]{6}$/;
+export const COR_PRINCIPAL = "#1a5f9e";
+export const COR_DESTAQUE = "#d4af37";
 
 export const identidade = cache(async (): Promise<Identidade> => {
   const e = await db.query.empresa.findFirst().catch(() => undefined);
@@ -35,6 +41,8 @@ export const identidade = cache(async (): Promise<Identidade> => {
     cnpj: e?.cnpj ?? "",
     marca: (e?.marca || e?.nomeFantasia || e?.razaoSocial || "").trim().toUpperCase() || "GENÉRICA",
     slogan: e?.slogan ?? "",
+    corPrincipal: COR.test(e?.corPrincipal ?? "") ? e!.corPrincipal : COR_PRINCIPAL,
+    corDestaque: COR.test(e?.corDestaque ?? "") ? e!.corDestaque : COR_DESTAQUE,
     logo: e?.logoArquivo ? `/uploads/${e.logoArquivo}` : null,
     logoArquivo: e?.logoArquivo ?? "",
     cidade: e?.cidade ?? "",

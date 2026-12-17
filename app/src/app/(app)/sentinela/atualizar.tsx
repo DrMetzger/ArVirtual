@@ -36,7 +36,7 @@ export function AtualizarSozinho({ ativo, verificar }: { ativo: boolean; verific
               setEstado("parado");
               router.refresh();
             }}
-            className="inline-flex items-center gap-1 rounded-lg bg-gold px-3 py-1.5 font-semibold text-[#0a1a33]"
+            className="inline-flex items-center gap-1 rounded-lg bg-gold px-3 py-1.5 font-semibold text-[var(--texto-destaque)]"
           >
             <RefreshCw className="size-3.5" /> Ver resultado
           </button>
