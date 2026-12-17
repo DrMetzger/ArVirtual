@@ -1,8 +1,6 @@
 name: App Android (APK)
 
 # Gera o APK do app Android e publica no ERP (botão de download no login e no menu).
-# Cada cliente tem o seu app: o nome, o ícone (logo) e o endereço vêm do servidor dele (Configurações › Empresa).
-# Todo dia confere se o cliente trocou o nome ou o logo; se trocou, gera o app de novo (o celular atualiza sozinho).
 # Versão nova do APK (1.0.<número da execução>) só quando o código do app Android muda: as telas e funções do ERP
 # chegam no app sozinhas (ele carrega o sistema do servidor), sem reinstalar. Assim o app não pede atualização a
 # cada deploy do ERP.
@@ -12,8 +10,6 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/app-android.yml"
-  schedule:
-    - cron: "23 7 * * *"
   workflow_dispatch:
 
 permissions:
@@ -54,42 +50,16 @@ jobs:
           sudo apt-get install -y -qq sshpass >/dev/null
           echo "SSH=sshpass -e ssh -p $VM_PORT -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 $VM_USER@$VM_HOST" >> "$GITHUB_ENV"
 
-      - name: Nome, ícone e endereço do cliente
-        id: marca
+      # O app é da ArVirtual (mesmo nome e ícone para todos os clientes); só o endereço do sistema muda por instalação.
+      - name: Endereço do sistema
         run: |
-          INFO="$(curl -fsS -m 30 --retry 6 --retry-all-errors --retry-delay 15 "https://$APP_HOST/logo-empresa/info")"
-          NOME="$(echo "$INFO" | jq -r '.nome' | tr -d '\n\r' | cut -c1-30)"
-          ASSINATURA="$(echo "$INFO" | jq -r '.assinatura')"
-          ATUAL="$($SSH "cd $VM_DIR && docker compose exec -T app cat /app/uploads/app/arvirtual.json" 2>/dev/null | jq -r '.marca // ""' 2>/dev/null || true)"
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$ASSINATURA" = "$ATUAL" ]; then
-            echo "Nome e logo iguais aos do app publicado: nada a fazer."; echo "gerar=nao" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          echo "gerar=sim" >> "$GITHUB_OUTPUT"
-          echo "APP_NOME=$NOME" >> "$GITHUB_ENV"
-          echo "MARCA=$ASSINATURA" >> "$GITHUB_ENV"
-          # Pacote do app: o desta instalação continua o mesmo (o app atualiza por cima); outro cliente ganha o seu.
           if [ "$APP_HOST" = "app.arvirtual.com.br" ]; then ID=br.com.arvirtual.app; else
             ID="$(echo "$APP_HOST" | tr 'A-Z-' 'a-z_' | tr '.' '\n' | sed 's/^\([0-9]\)/x\1/' | tac | paste -sd.)"; fi
           echo "APP_ID=$ID" >> "$GITHUB_ENV"
-          # Ícone: o logo da empresa num quadrado branco (sem logo: as iniciais, já prontas).
-          sudo apt-get install -y -qq imagemagick librsvg2-bin >/dev/null
-          curl -fsS -m 30 --retry 6 --retry-all-errors --retry-delay 15 "https://$APP_HOST/logo-empresa" -o "$RUNNER_TEMP/logo"
-          if [ "$(file -b --mime-type "$RUNNER_TEMP/logo")" = "image/svg+xml" ]; then
-            rsvg-convert -w 512 -h 512 "$RUNNER_TEMP/logo" -o "$RUNNER_TEMP/base.png"
-          else
-            # O servidor já entrega o logo limpo (fundo branco liso, sem quadriculado). Quadrado branco inteiro:
-            # o próprio Android dá o formato (arredondado, círculo...) conforme o celular.
-            convert "$RUNNER_TEMP/logo" -background white -alpha remove -resize 380x380 \
-              -gravity center -extent 512x512 "$RUNNER_TEMP/base.png"
-          fi
-          for t in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            convert "$RUNNER_TEMP/base.png" -resize "${t#*:}x${t#*:}" "android/app/src/main/res/mipmap-${t%%:*}/ic_launcher.png"
-          done
-          echo "App \"$NOME\" ($ID) para https://$APP_HOST"
+          echo "App ArVirtual ($ID) para https://$APP_HOST"
 
       # A mesma chave sempre: com outra, o Android não instala a versão nova por cima da antiga.
       - name: Chave de assinatura (guardada na VM; criada na primeira vez)
-        if: steps.marca.outputs.gerar == 'sim'
         run: |
           mkdir -p "$RUNNER_TEMP/assinatura"
           JKS="$RUNNER_TEMP/assinatura/arvirtual.jks"
@@ -110,17 +80,15 @@ jobs:
           echo "ANDROID_KEYSTORE_SENHA=$SENHA" >> "$GITHUB_ENV"
 
       - name: Gerar o APK
-        if: steps.marca.outputs.gerar == 'sim'
         working-directory: android
         run: gradle --no-daemon assembleRelease
 
       - name: Publicar no ERP
-        if: steps.marca.outputs.gerar == 'sim'
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           TAMANHO=$(stat -c %s "$APK")
-          printf '{"versao":"1.0.%s","data":"%s","tamanho":%s,"marca":"%s"}' "$VERSAO_APP" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$TAMANHO" "$MARCA" > info.json
+          printf '{"versao":"1.0.%s","data":"%s","tamanho":%s}' "$VERSAO_APP" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$TAMANHO" > info.json
           # Grava no volume de uploads do container (troca atômica: quem estiver baixando não pega arquivo pela metade).
           # Se o deploy do site estiver reiniciando o container nesse momento, tenta de novo.
           enviar() {
