@@ -1,3 +1,4 @@
+import { Direitos } from "@/components/direitos";
 import { MarcaEmpresa } from "@/components/marca-empresa";
 import { dadosMarca, identidade } from "@/lib/identidade";
 import { formatDocumento } from "@/lib/utils";
@@ -23,6 +24,7 @@ export default async function PublicoLayout({ children }: { children: React.Reac
         {emp.razaoSocial}
         {emp.cnpj ? ` · CNPJ ${formatDocumento(emp.cnpj)}` : ""}
         {emp.email ? ` · ${emp.email}` : ""}
+        <Direitos className="mt-2" />
       </footer>
     </div>
   );

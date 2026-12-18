@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Direitos } from "@/components/direitos";
 import { MarcaEmpresa } from "@/components/marca-empresa";
 import { dadosMarca, identidade } from "@/lib/identidade";
 import { Alert } from "@/components/ui";
@@ -46,7 +47,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="relative text-xs text-[#9fb0c8]">{id.cidade ? `${id.cidade} · ${id.uf}` : marca.nome}</p>
       </section>
 
-      <section className="flex items-center justify-center p-6">
+      <section className="relative flex items-center justify-center p-6 pb-16">
         <ThemeToggle className="absolute right-4 top-4" />
         <div className="w-full max-w-sm">
           <MarcaEmpresa marca={marca} className="mb-8 lg:hidden" />
@@ -65,6 +66,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <LoginForm redirectTo={de && de.startsWith("/") && !de.startsWith("//") ? de : "/"} />
           {app ? <BaixarApp info={app} className="mt-8" /> : null}
         </div>
+        {dentroDoApp(ua) ? null : <Direitos className="absolute inset-x-0 bottom-4 px-6" />}
       </section>
     </main>
   );

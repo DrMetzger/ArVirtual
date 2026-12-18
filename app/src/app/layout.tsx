@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-// Nome e ícone da empresa cliente (Configurações › Empresa). Sem banco (build), usa um nome neutro.
+// Nome da empresa cliente no título (Configurações › Empresa); o ícone da aba é o da ArVirtual (app/icon.png). Sem banco (build), usa um nome neutro.
 export async function generateMetadata(): Promise<Metadata> {
   const { identidade } = await import("@/lib/identidade");
   const nome = process.env.DATABASE_URL ? (await identidade()).nome : "Gestão";
@@ -9,7 +9,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: nome, template: `%s · ${nome}` },
     description: `Gestão de produtos, clientes, fiscal e marketplaces da ${nome}.`,
     robots: { index: false, follow: false },
-    icons: { icon: "/logo-empresa", apple: "/logo-empresa", shortcut: "/logo-empresa" },
   };
 }
 
