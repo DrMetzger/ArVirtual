@@ -139,7 +139,7 @@ const ativo = (pathname: string, href: string) => casa(pathname, href) && !TODOS
 
 function Brand({ marca, recolhido }: { marca: DadosMarca; recolhido?: boolean }) {
   return (
-    <Link href="/" className={cn("flex min-w-0 items-center", recolhido ? "justify-center" : "pr-5 pl-1")} title={marca.nome}>
+    <Link href="/" className={cn("flex min-w-0 items-center", recolhido ? "justify-center" : "pr-5 pl-2")} title={marca.nome}>
       <MarcaEmpresa marca={marca} escuro soLogo={recolhido} />
     </Link>
   );

@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { AvisoConexoes } from "@/components/aviso-conexoes";
+import { Direitos } from "@/components/direitos";
 import { Sidebar } from "@/components/sidebar";
 import { RegistrarAparelho } from "@/components/registrar-aparelho";
 import { RenovadorMagalu } from "@/components/renovador-magalu";
@@ -19,7 +20,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .toUpperCase();
   const recolhido = (await cookies()).get(COOKIE_MENU)?.value === "recolhido";
   // Atalho para baixar o app Android (some dentro do próprio app).
-  const app = dentroDoApp((await headers()).get("user-agent")) ? null : await infoApp();
+  const noApp = dentroDoApp((await headers()).get("user-agent"));
+  const app = noApp ? null : await infoApp();
 
   return (
     <div className="min-h-dvh">
@@ -29,6 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar usuario={{ nome: user.nome, papel: user.papel, iniciais }} marca={await dadosMarca()} recolhidoInicial={recolhido} appAndroid={app?.versao}>
         <AvisoConexoes />
         {children}
+        {noApp ? null : <Direitos className="mt-12 border-t border-border pt-6" />}
       </Sidebar>
     </div>
   );

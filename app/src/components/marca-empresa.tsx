@@ -25,7 +25,7 @@ export function MarcaEmpresa({
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       {marca.logo ? (
-        <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-sm", quadrado)}>
+        <span className={cn("grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-sm", quadrado)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={marca.logo} alt={marca.nome} className="size-full object-contain" />
         </span>

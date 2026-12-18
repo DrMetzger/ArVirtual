@@ -31,10 +31,6 @@ const cabecalhosSeguranca = [
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  // Navegadores pedem /favicon.ico por conta própria: entrega o logo da empresa cliente.
-  async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/logo-empresa" }];
-  },
   async headers() {
     return process.env.NODE_ENV === "production" ? [{ source: "/:path*", headers: cabecalhosSeguranca }] : [];
   },
