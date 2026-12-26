@@ -6,7 +6,7 @@ import { desenharSvg } from "@/lib/assistente/desenho";
 import { extrairMemorias, montarSistema } from "@/lib/assistente/contexto";
 import { paraTela } from "@/lib/assistente/tipos";
 import { requireUser } from "@/lib/auth";
-import { gerarComGemini, gerarImagemComGemini, SemCotaImagem, transmitirComGemini, type ChatMessage, type Parte } from "@/lib/gemini";
+import { gerarComGemini, gerarImagemComGemini, IMAGENS_IA, SemCotaImagem, transmitirComGemini, type ChatMessage, type Parte } from "@/lib/gemini";
 import { getSetting } from "@/lib/settings";
 
 const PROPORCOES = ["1:1", "4:3", "3:4", "16:9", "9:16"];
@@ -61,8 +61,9 @@ export async function POST(req: Request) {
   const pesquisa = form.get("pesquisa") === "1";
   const proporcao = PROPORCOES.includes(String(form.get("proporcao"))) ? String(form.get("proporcao")) : undefined;
   const arquivos = form.getAll("arquivos").filter((f): f is File => f instanceof File && f.size > 0);
-  let modo = form.get("modo") === "imagem" ? "imagem" : "texto";
-  if (modo === "texto" && PEDIDO_IMAGEM.test(texto.slice(0, 200))) modo = "imagem";
+  // Plano comercializado: só o Gemini gratuito, que não gera imagens (exige faturamento no Google). Tudo vai como texto.
+  let modo = IMAGENS_IA && form.get("modo") === "imagem" ? "imagem" : "texto";
+  if (IMAGENS_IA && modo === "texto" && PEDIDO_IMAGEM.test(texto.slice(0, 200))) modo = "imagem";
   if (!regenerar && !texto && !arquivos.length) return Response.json({ erro: "Escreva uma mensagem ou anexe um arquivo." }, { status: 400 });
   if (arquivos.length > 10) return Response.json({ erro: "Envie até 10 arquivos por mensagem." }, { status: 400 });
 
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
     if (ultima?.papel === "model") await db.delete(mensagensIa).where(eq(mensagensIa.id, ultima.id));
     mensagemUsuario = await db.query.mensagensIa.findFirst({ where: and(eq(mensagensIa.conversaId, conversaId), eq(mensagensIa.papel, "user")), orderBy: desc(mensagensIa.id) });
     if (!mensagemUsuario) return Response.json({ erro: "Nada para regenerar." }, { status: 400 });
-    if (form.get("modo") !== "imagem" && PEDIDO_IMAGEM.test(mensagemUsuario.texto.slice(0, 200))) modo = "imagem";
+    if (IMAGENS_IA && form.get("modo") !== "imagem" && PEDIDO_IMAGEM.test(mensagemUsuario.texto.slice(0, 200))) modo = "imagem";
   } else {
     [mensagemUsuario] = await db.insert(mensagensIa).values({ conversaId, papel: "user", texto, anexos }).returning();
   }

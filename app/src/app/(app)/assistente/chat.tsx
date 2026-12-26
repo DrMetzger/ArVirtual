@@ -38,7 +38,7 @@ const SUGESTOES: { texto: string; imagem?: boolean }[] = [
   { texto: "Calcule o preço de uma peça de 45 g com 2h10 de impressão para Mercado Livre, Shopee e Magalu, mostrando o lucro." },
   { texto: "Me dê 10 ideias de produtos impressos em 3D que vendem bem na Shopee, com preço sugerido e tempo de impressão." },
   { texto: "Quais filamentos estão acabando e o que eu deveria comprar para atender as vendas do mês?" },
-  { texto: "Foto de produto de um vaso decorativo impresso em 3D em PLA Silk dourado, fundo branco, luz de estúdio", imagem: true },
+  { texto: "Monte um roteiro de fotos de produto para um vaso decorativo impresso em 3D: fundo, luz, ângulos e cenário." },
   { texto: "Escreva um anúncio completo (título, descrição e palavras-chave) para um suporte de headset impresso em 3D." },
 ];
 
@@ -414,7 +414,7 @@ export function Chat({
               <Button type="button" variant="ghost" size="icon" title="Anexar arquivos (fotos, PDF, STL, 3MF, G-code, planilhas)" onClick={() => seletor.current?.click()}>
                 <Paperclip />
               </Button>
-              <button
+              {false ? <button
                 type="button"
                 onClick={() => setModoImagem((v) => !v)}
                 className={cn(
@@ -423,7 +423,7 @@ export function Chat({
                 )}
               >
                 <ImagePlus className="size-3.5" /> Criar imagem
-              </button>
+              </button> : null}
               {modoImagem ? (
                 <Select value={proporcao} onChange={(e) => setProporcao(e.target.value)} className="h-8 w-auto rounded-full py-0 text-xs" aria-label="Proporção">
                   <option value="1:1">Quadrada 1:1</option>

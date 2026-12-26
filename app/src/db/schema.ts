@@ -1262,3 +1262,28 @@ export const raioxAnuncios = pgTable(
   },
   (t) => [uniqueIndex("raiox_anuncios_idx").on(t.contaId, t.idExterno)],
 );
+
+/**
+ * Clientes da plataforma ArVirtual (quem assina o sistema), administrados em /admin pelo dono da plataforma.
+ * Não confundir com `clientes` (clientes da empresa usuária, para notas e pedidos).
+ */
+export const clientesPlataforma = pgTable("clientes_plataforma", {
+  id: serial("id").primaryKey(),
+  nome: text("nome").notNull(),
+  documento: text("documento").notNull().default(""),
+  responsavel: text("responsavel").notNull().default(""),
+  email: text("email").notNull().default(""),
+  telefone: text("telefone").notNull().default(""),
+  /** Endereço do sistema do cliente (ex.: https://cliente.arvirtual.com.br). */
+  endereco: text("endereco").notNull().default(""),
+  plano: text("plano").notNull().default("Completo"),
+  valorMensal: money("valor_mensal").notNull().default(0),
+  diaVencimento: integer("dia_vencimento").notNull().default(10),
+  /** Mensalidade paga até (AAAA-MM-DD); vazio = nunca pagou. */
+  pagoAte: text("pago_ate").notNull().default(""),
+  situacao: text("situacao", { enum: ["teste", "ativo", "suspenso", "cancelado"] }).notNull().default("teste"),
+  inicio: text("inicio").notNull().default(""),
+  observacoes: text("observacoes").notNull().default(""),
+  ...timestamps,
+});
+export type ClientePlataforma = typeof clientesPlataforma.$inferSelect;

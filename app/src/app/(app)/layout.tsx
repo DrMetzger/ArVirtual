@@ -6,7 +6,7 @@ import { RegistrarAparelho } from "@/components/registrar-aparelho";
 import { RenovadorMagalu } from "@/components/renovador-magalu";
 import { TabelasResponsivas } from "@/components/tabelas-responsivas";
 import { dentroDoApp, infoApp } from "@/lib/app-android";
-import { requireUser } from "@/lib/auth";
+import { ehDono, requireUser } from "@/lib/auth";
 import { dadosMarca } from "@/lib/identidade";
 import { COOKIE_MENU } from "@/lib/menu";
 
@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <TabelasResponsivas />
       <RegistrarAparelho />
       {user.papel === "admin" ? <RenovadorMagalu /> : null}
-      <Sidebar usuario={{ nome: user.nome, papel: user.papel, iniciais }} marca={await dadosMarca()} recolhidoInicial={recolhido} appAndroid={app?.versao}>
+      <Sidebar usuario={{ nome: user.nome, papel: user.papel, iniciais, dono: await ehDono() }} marca={await dadosMarca()} recolhidoInicial={recolhido} appAndroid={app?.versao}>
         <AvisoConexoes />
         {children}
         {noApp ? null : <Direitos className="mt-12 border-t border-border pt-6" />}

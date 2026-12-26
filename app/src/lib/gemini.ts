@@ -31,6 +31,8 @@ function pensamento(model: string) {
 export const MODELO_PADRAO = "gemini-3.6-flash";
 // Em ordem: os que responderam com a chave gratuita no teste (25/10/2026). Os "-latest" apontam para a versão estável do Google.
 const RESERVAS = [MODELO_PADRAO, "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+/** Geração de imagens: desligada no plano comercializado (só Gemini gratuito; imagens exigem faturamento no Google). */
+export const IMAGENS_IA = false;
 export const MODELO_IMAGEM_PADRAO = "gemini-3.1-flash-image";
 const RESERVAS_IMAGEM = [MODELO_IMAGEM_PADRAO, "gemini-3.1-flash-lite-image", "gemini-nano-banana-2.1", "gemini-3.1-flash-image-preview", "gemini-2.5-flash-image"];
 const TEMPO_LIMITE_MS = 20_000;

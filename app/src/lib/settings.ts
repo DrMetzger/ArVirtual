@@ -165,7 +165,8 @@ export async function getSetting(key: SettingKey): Promise<string> {
 export async function getSettingsForDisplay() {
   const rows = await db.select().from(configuracoes);
   const map = new Map(rows.map((r) => [r.chave, r]));
-  return (Object.keys(SETTINGS) as SettingKey[]).map((k) => {
+  // Modelo de imagem fica de fora: o plano comercializado usa só o Gemini gratuito (sem geração de imagens).
+  return (Object.keys(SETTINGS) as SettingKey[]).filter((k) => k !== "gemini.modeloImagem").map((k) => {
     const def = SETTINGS[k];
     const row = map.get(k);
     const value = row ? (row.secreto ? mask(decrypt(row.valor)) : row.valor) : "";

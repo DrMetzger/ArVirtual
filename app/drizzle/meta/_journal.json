@@ -323,6 +323,13 @@
       "when": 1797540000000,
       "tag": "0045_cores_marca",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797600000000,
+      "tag": "0046_clientes_plataforma",
+      "breakpoints": true
     }
   ]
 }
