@@ -286,9 +286,6 @@ export function IntegracaoForm({ grupo, itens, ajuda }: { grupo: string; itens: 
           <div className="flex justify-end gap-2">
             {grupo.startsWith("IA") ? (
               <>
-                <Button type="button" variant="outline" disabled={testando} onClick={() => rodarTeste("gemini-imagem", setTeste)}>
-                  {testando ? <Loader2 className="animate-spin" /> : <ImageIcon />} Testar imagem
-                </Button>
                 <Button type="button" variant="outline" disabled={testando} onClick={() => rodarTeste("gemini", setTeste)}>
                   {testando ? <Loader2 className="animate-spin" /> : <Sparkles />} Testar
                 </Button>

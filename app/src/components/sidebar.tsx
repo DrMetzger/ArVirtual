@@ -21,6 +21,7 @@ import {
   PanelLeftOpen,
   Scale,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   Sparkles,
   Store,
@@ -130,7 +131,8 @@ const NAV: (Item | Grupo)[] = [
 ];
 const CONFIGURACOES: Item = { href: "/configuracoes", label: "Configurações", icon: Settings };
 
-export type Usuario = { nome: string; papel: string; iniciais: string };
+export type Usuario = { nome: string; papel: string; iniciais: string; dono?: boolean };
+const ADMIN: Item = { href: "/admin", label: "Admin da plataforma", icon: ShieldCheck };
 
 const TODOS = NAV.flatMap((n) => ("itens" in n ? n.itens : [n])).map((i) => i.href);
 const casa = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -273,6 +275,7 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
           )}
         </a>
       ) : null}
+      {usuario.dono ? <Link_ item={ADMIN} recolhido={recolhido} onNavigate={onNavigate} /> : null}
       <Link_ item={CONFIGURACOES} recolhido={recolhido} onNavigate={onNavigate} />
       <div className={cn("flex items-center gap-3 rounded-xl bg-white/5", recolhido ? "flex-col p-2" : "p-3")}>
         <div
