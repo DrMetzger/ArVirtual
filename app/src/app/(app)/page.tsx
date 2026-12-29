@@ -269,9 +269,10 @@ export default async function Dashboard() {
               {t.erro ? (
                 aguardandoConexao(t.erro) ? (
                   <p className="text-xs text-gold">Contagem em espera: {t.erro.replace(/^[^:]*:\s*/, "")}</p>
-                ) : (
-                  <p className="text-xs text-red">Última contagem falhou: {t.erro}</p>
-                )
+                ) : t.contadoEm && Date.now() - new Date(t.contadoEm).getTime() > 2 * 86_400_000 ? (
+                  // Nada de erro técnico na tela do cliente: o ERP tenta de novo sozinho a cada 30 min.
+                  <p className="text-xs text-muted">Atualizando a contagem com o {MARKETPLACE_INFO[t.canal].nome}; o número acima é o último confirmado.</p>
+                ) : null
               ) : null}
               <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
                 <div className={`h-full rounded-full ${t.pct >= 100 ? "bg-green" : t.pct >= 60 ? "bg-gold" : "bg-red"}`} style={{ width: `${Math.max(3, t.pct)}%` }} />

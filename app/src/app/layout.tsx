@@ -27,8 +27,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let cores = "";
   if (process.env.DATABASE_URL) {
     const { identidade } = await import("@/lib/identidade");
+    const { cssDoTema } = await import("@/lib/cores");
     const id = await identidade();
-    cores = `html:root{--marca:${id.corPrincipal};--destaque:${id.corDestaque}}`;
+    // Contraste garantido: as cores derivadas são ajustadas para sempre dar leitura (Configurações › Aparência).
+    cores = cssDoTema(id.corPrincipal, id.corDestaque);
   }
   return (
     <html lang="pt-BR" suppressHydrationWarning>
