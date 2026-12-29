@@ -1,0 +1,26 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "br.com.arvirtual.coleira"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "br.com.arvirtual.coleira"
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv("VERSAO_APP") ?: "1") as Integer)
+        versionName "0.1.${versionCode}"
+    }
+
+    // As telas são as mesmas do navegador: a pasta painel/ vai inteira dentro do APK.
+    sourceSets {
+        main.assets.srcDirs = ["../../painel"]
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
