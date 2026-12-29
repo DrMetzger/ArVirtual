@@ -32,8 +32,6 @@ const EmpresaSchema = z.object({
   nomeFantasia: str.default(""),
   marca: str.max(60).default("").transform((s) => s.toUpperCase()),
   slogan: str.max(40).default(""),
-  corPrincipal: str.regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida").default(""),
-  corDestaque: str.regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida").default(""),
   cnpj: str.transform(onlyDigits).refine(isValidCnpj, "CNPJ inválido"),
   inscricaoEstadual: str.default(""),
   inscricaoMunicipal: str.default(""),
@@ -386,4 +384,20 @@ export async function fazerBackupAgora() {
   const { pedirBackup } = await import("@/lib/backups");
   await pedirBackup();
   revalidatePath("/configuracoes");
+}
+
+/** Configurações › Aparência: as duas cores do painel (o contraste é garantido em lib/cores). */
+export async function salvarCores(_: FormState, form: FormData): Promise<FormState> {
+  try {
+    await requireAdmin();
+    const cor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Escolha uma cor válida.");
+    const p = z.object({ corPrincipal: cor, corDestaque: cor }).safeParse({ corPrincipal: form.get("corPrincipal"), corDestaque: form.get("corDestaque") });
+    if (!p.success) return { erro: p.error.issues[0]?.message ?? "Cor inválida." };
+    const v = { corPrincipal: p.data.corPrincipal.toLowerCase(), corDestaque: p.data.corDestaque.toLowerCase() };
+    await db.insert(empresa).values({ id: 1, razaoSocial: "", ...v }).onConflictDoUpdate({ target: empresa.id, set: v });
+    revalidatePath("/", "layout");
+    return { ok: "Cores salvas. O painel já está com as novas cores." };
+  } catch (e) {
+    return falha(e);
+  }
 }

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { diasParaVencer } from "@/lib/fiscal/certificado";
 import { MagaluGuia } from "./magalu-guia";
 import { AparelhosAba } from "./aparelhos-aba";
+import { Aparencia } from "./aparencia";
 import { BackupsAba } from "./backups-aba";
 import { CertificadoA1, ContasEmail, EmpresaForm, IntegracaoForm, Usuarios } from "./forms";
 
@@ -26,6 +27,7 @@ export const metadata: Metadata = { title: "Configurações" };
 
 const ABAS = [
   { id: "empresa", label: "Empresa" },
+  { id: "aparencia", label: "Aparência" },
   { id: "certificado", label: "Certificado A1 e NF-e" },
   { id: "integracoes", label: "Integrações e APIs" },
   { id: "impressora", label: "Impressora 3D" },
@@ -179,6 +181,8 @@ export default async function ConfiguracoesPage({ searchParams }: { searchParams
 
       {aba === "backups" ? <BackupsAba admin={admin} /> : null}
 
+      {aba === "aparencia" ? await aparenciaAba(admin) : null}
+
       {aba === "usuarios" ? (
         <UsuariosAba meuId={me.sub} admin={admin} />
       ) : null}
@@ -232,4 +236,10 @@ async function UsuariosAba({ meuId, admin }: { meuId: string; admin: boolean }) 
       exigido2fa={exigido === "sim"}
     />
   );
+}
+
+async function aparenciaAba(admin: boolean) {
+  const { identidade } = await import("@/lib/identidade");
+  const id = await identidade();
+  return <Aparencia principal={id.corPrincipal} destaque={id.corDestaque} admin={admin} />;
 }

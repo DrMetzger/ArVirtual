@@ -40,8 +40,12 @@ async function api<T>(path: string, accessToken: string, init: RequestInit = {})
   return lerResposta<T>(res, "Mercado Livre");
 }
 
-/** ML recusou o recurso para este app (403 "ResourceDeprecated" / "not allowed"): tenta o próximo jeito. */
-const recusado = (e: unknown) => /deprecat|not allowed|no longer allowed|forbidden|\(403\)/i.test((e as Error)?.message ?? "");
+/**
+ * ML recusou o recurso para este app (403 "ResourceDeprecated" / "not allowed") ou desligou o caminho
+ * (410 Gone, às vezes como página HTML): tenta o próximo jeito.
+ */
+const recusado = (e: unknown) =>
+  /deprecat|not allowed|no longer allowed|forbidden|\((403|410)\)|gone/i.test((e as Error)?.message ?? "") || [403, 410].includes((e as { status?: number })?.status ?? 0);
 
 /**
  * Ids de todos os anúncios da conta. O ML desligou o search_type=scan para alguns apps (403 ResourceDeprecated):

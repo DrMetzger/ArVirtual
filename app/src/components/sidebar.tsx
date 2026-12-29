@@ -279,7 +279,7 @@ function Rodape({ usuario, recolhido, onNavigate, appAndroid, className }: { usu
       <Link_ item={CONFIGURACOES} recolhido={recolhido} onNavigate={onNavigate} />
       <div className={cn("flex items-center gap-3 rounded-xl bg-white/5", recolhido ? "flex-col p-2" : "p-3")}>
         <div
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--destaque)] text-sm font-bold text-[var(--texto-destaque)]"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-gold text-sm font-bold text-[var(--texto-destaque)]"
           title={recolhido ? `${usuario.nome} (${usuario.papel})` : undefined}
         >
           {usuario.iniciais}
