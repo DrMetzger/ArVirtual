@@ -36,7 +36,7 @@ const ORDENS = [
   ["menor", "Menor valor"],
 ] as const;
 
-type Filtros = { mp?: string; sit?: string; q?: string; periodo?: string; ordem?: string; pagina?: string; ok?: string; erro?: string };
+type Filtros = { mp?: string; sit?: string; q?: string; periodo?: string; ordem?: string; pagina?: string; ok?: string; erro?: string; aviso?: string };
 
 export default async function PedidosPage({ searchParams }: { searchParams: Promise<Filtros> }) {
   await requireUser();
@@ -140,6 +140,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
       <div className="grid gap-6">
         {f.ok ? <Alert tone="green">{f.ok}</Alert> : null}
         {f.erro ? <Alert>{f.erro}</Alert> : null}
+        {f.aviso ? <Alert tone="gold">{f.aviso}</Alert> : null}
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Kpi titulo="Pedidos" valor={String(pedidos.length)} detalhe={PERIODOS.find(([v]) => v === periodo)![1]} />

@@ -15,9 +15,9 @@ import { pedidosRecentes, resumoMarketplaces } from "./dados";
 export const metadata: Metadata = { title: "Marketplaces" };
 
 // Visão geral: compara os marketplaces lado a lado. Cada um tem a sua página (menu Marketplaces) com tudo da API dele.
-export default async function MarketplacesPage({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function MarketplacesPage({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string; aviso?: string }> }) {
   await requireUser();
-  const { ok, erro } = await searchParams;
+  const { ok, erro, aviso } = await searchParams;
   const [contas, resumo, pedidos] = await Promise.all([db.select().from(contasMarketplace), resumoMarketplaces(), pedidosRecentes()]);
 
   return (
@@ -39,6 +39,7 @@ export default async function MarketplacesPage({ searchParams }: { searchParams:
       <div className="grid gap-6">
         {ok ? <Alert tone="green">{ok}</Alert> : null}
         {erro ? <Alert>{erro}</Alert> : null}
+        {aviso ? <Alert tone="gold">{aviso}</Alert> : null}
         <Card>
           <CardHeader
             title="Taxas e desempenho (últimos 30 dias)"
