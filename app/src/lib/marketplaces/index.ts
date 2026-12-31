@@ -160,6 +160,8 @@ export async function sincronizarPedidos(opcoes: OpcoesSync = { tipo: "novidades
   while (emAndamento) await emAndamento.catch(() => undefined);
   emAndamento = sincronizar(opcoes)
     .then(async (r) => {
+      // Instabilidade passageira (ex.: proteção de rede do Magalu): busca de novo sozinha em 1 e 3 min.
+      for (const mp of new Set(r.filter((x) => x.passageiro).map((x) => x.marketplace))) novaTentativa(mp);
       // Pedido novo: push no celular na hora (importação dinâmica: push.ts usa este módulo).
       await import("@/lib/push").then((m) => m.avisarPedidosNovos()).catch((e: Error) => console.warn(`[push] ${e.message}`));
       return r;
@@ -168,6 +170,24 @@ export async function sincronizarPedidos(opcoes: OpcoesSync = { tipo: "novidades
       emAndamento = null;
     });
   return emAndamento;
+}
+
+const tentando = new Set<Marketplace>();
+/** Repete a busca de um marketplace que ficou instável, em segundo plano (até 2 vezes: 1 min e 3 min depois). */
+function novaTentativa(mp: Marketplace) {
+  if (tentando.has(mp)) return;
+  tentando.add(mp);
+  const rodar = (esperas: number[]) => {
+    const [espera, ...resto] = esperas;
+    if (espera === undefined) return tentando.delete(mp);
+    setTimeout(async () => {
+      const r = await sincronizarPedidos({ tipo: "novidades", marketplace: mp }).catch(() => [] as ResultadoSync);
+      if (r.some((x) => x.marketplace === mp && x.passageiro)) rodar(resto);
+      else tentando.delete(mp);
+    }, espera).unref?.();
+  };
+  // A própria nova tentativa não agenda outra (o Set segura), então a cadeia para em 2.
+  rodar([60_000, 180_000]);
 }
 
 async function sincronizar(opcoes: OpcoesSync): Promise<ResultadoSync> {
