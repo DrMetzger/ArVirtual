@@ -11,7 +11,7 @@ import { notaVale } from "@/lib/nota-pedido";
 import { z } from "zod";
 import { atualizarEstoqueDoPedido, movimentar } from "@/lib/estoque";
 import { atualizarFinanceiroDoPedido } from "@/lib/financeiro";
-import { adapter, buscarNotasDosPedidos, contaComToken, sincronizarPedidos } from "@/lib/marketplaces";
+import { adapter, buscarNotasDosPedidos, contaComToken, MARKETPLACE_INFO, sincronizarPedidos } from "@/lib/marketplaces";
 import { enviarNotaAoMarketplace } from "@/lib/marketplaces/enviar-nota";
 import { importarNotasDoPedido } from "@/lib/marketplaces/notas-externas";
 import type { Situacao } from "@/lib/marketplaces/situacao";
@@ -35,11 +35,18 @@ export async function sincronizarManual(voltar: string, form: FormData) {
       });
   revalidatePath("/pedidos");
   revalidatePath("/");
-  const erros = r.filter((x) => x.erro);
+  const erros = r.filter((x) => x.erro && !x.passageiro);
+  // Instabilidade do lado da plataforma: não é erro de ninguém; vira aviso calmo e o ERP retoma sozinho.
+  const instaveis = r.filter((x) => x.erro && x.passageiro);
   const total = r.reduce((s, x) => s + x.pedidos, 0);
-  const q = erros.length
-    ? `erro=${encodeURIComponent(erros.map((e) => `${e.conta}: ${e.erro}`).join(" | "))}`
-    : `ok=${encodeURIComponent(r.length ? `${total} pedido(s) ${novidades ? "novos ou alterados" : "no período"}, de ${r.length} conta(s).` : "Nenhuma conta conectada: conecte em Marketplaces.")}`;
+  const ok = r.length ? `${total} pedido(s) ${novidades ? "novos ou alterados" : "no período"}, de ${r.length - instaveis.length} conta(s).` : "Nenhuma conta conectada: conecte em Marketplaces.";
+  const aviso = instaveis.length
+    ? `${[...new Set(instaveis.map((x) => MARKETPLACE_INFO[x.marketplace].nome))].join(" e ")} não respondeu agora (${instaveis.map((x) => x.conta).join(", ")}). O ERP busca de novo sozinho em alguns minutos; nenhum pedido se perde.`
+    : "";
+  const q = [
+    erros.length ? `erro=${encodeURIComponent(erros.map((e) => `${e.conta}: ${e.erro}`).join(" | "))}` : `ok=${encodeURIComponent(ok)}`,
+    aviso ? `aviso=${encodeURIComponent(aviso)}` : "",
+  ].filter(Boolean).join("&");
   redirect(`${voltar}${voltar.includes("?") ? "&" : "?"}${q}`);
 }
 

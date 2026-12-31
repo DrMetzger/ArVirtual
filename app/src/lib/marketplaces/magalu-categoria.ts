@@ -60,7 +60,7 @@ export async function categoriaMagaluPara(chamar: Chamar, produto: Produto): Pro
   const vistos = new Map<string, CategoriaMagalu>();
   for (const t of [...termos.slice(0, 5), "Objeto Decorativo", "Organizador"]) {
     const r = await chamar<unknown>(`/seller/v1/portfolios/categories?name=${encodeURIComponent(t.slice(0, 60))}&_limit=15`).catch((e: Error) => {
-      if (/40[13]/.test(e.message)) throw e;
+      if ([401, 403].includes((e as { status?: number }).status ?? 0) || /40[13]/.test(e.message)) throw e;
       return [];
     });
     for (const c of lista(r)) if (!REGULADOS.test(c.path) && !vistos.has(c.id)) vistos.set(c.id, c);

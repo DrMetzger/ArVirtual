@@ -39,10 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ canal: st
 }
 
 // Página própria de cada marketplace: tudo o que a API dele oferece num lugar só.
-export default async function MarketplacePage({ params, searchParams }: { params: Promise<{ canal: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function MarketplacePage({ params, searchParams }: { params: Promise<{ canal: string }>; searchParams: Promise<{ ok?: string; erro?: string; aviso?: string }> }) {
   await requireUser();
   const { canal } = await params;
-  const { ok, erro } = await searchParams;
+  const { ok, erro, aviso } = await searchParams;
 
   if (!MARKETPLACES.includes(canal as Marketplace)) notFound();
   const m = canal as Marketplace;
@@ -84,6 +84,7 @@ export default async function MarketplacePage({ params, searchParams }: { params
       <div className="grid gap-6">
         {ok ? <Alert tone="green">{ok}</Alert> : null}
         {erro ? <Alert>{erro}</Alert> : null}
+        {aviso ? <Alert tone="gold">{aviso}</Alert> : null}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <Card>

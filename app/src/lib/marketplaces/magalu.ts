@@ -2,7 +2,7 @@ import "server-only";
 import { identidade } from "@/lib/identidade";
 import { atributosDaCategoria, categoriaMagaluPara, fichaObrigatoria, fichaRegulatoria, REGULATORIO, regulatoriosPadrao } from "./magalu-categoria";
 import { getSetting, getSettings } from "@/lib/settings";
-import { aplicarCampos, fotoJpeg, lerResposta, MarketplaceError, PublicacaoPendente, type SituacaoAnuncio, type AnuncioExterno, type MarketplaceAdapter, type Tokens, type DadosRaioX, type ContaComToken } from "./types";
+import { aplicarCampos, erroPassageiro, fotoJpeg, lerResposta, MarketplaceError, PublicacaoPendente, type SituacaoAnuncio, type AnuncioExterno, type MarketplaceAdapter, type Tokens, type DadosRaioX, type ContaComToken } from "./types";
 
 // API aberta do Magalu (https://developers.magalu.com). Login via ID Magalu (OAuth2).
 // Escopos e endpoints de seller conforme a documentação pública; confira no portal ao
@@ -88,12 +88,22 @@ async function token(body: Record<string, string>) {
 }
 
 async function api<T>(path: string, accessToken: string, init: RequestInit = {}) {
-  const res = await fetch(`${API}${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Accept: "application/json", ...init.headers },
-    signal: AbortSignal.timeout(30_000),
-  });
-  return lerResposta<T>(res, "Magalu");
+  const consulta = !init.method || init.method === "GET";
+  // A proteção de rede do Magalu às vezes barra uma consulta por alguns segundos: em leitura, tenta de novo
+  // (até 3 vezes, com espera crescente) antes de desistir. Envio (POST/PUT) não repete, para não duplicar nada.
+  for (let tentativa = 0; ; tentativa++) {
+    try {
+      const res = await fetch(`${API}${path}`, {
+        ...init,
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Accept: "application/json", ...init.headers },
+        signal: AbortSignal.timeout(30_000),
+      });
+      return await lerResposta<T>(res, "Magalu");
+    } catch (e) {
+      if (!consulta || tentativa >= 2 || !erroPassageiro(e)) throw e;
+      await new Promise((r) => setTimeout(r, [2_000, 6_000][tentativa]));
+    }
+  }
 }
 
 /** Dados do JWT do ID Magalu: tenant (loja escolhida no consentimento) e nome, quando vierem. */

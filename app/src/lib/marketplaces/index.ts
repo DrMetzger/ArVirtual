@@ -11,8 +11,8 @@ import { magalu } from "./magalu";
 import { mercadoLivre } from "./mercadolivre";
 import { shopee } from "./shopee";
 import { tiktok } from "./tiktok";
-import { PREFIXO_CONEXAO, type SituacaoConta } from "./conexao";
-import { MarketplaceError, type ContaComToken, type EntregaPedido, type MarketplaceAdapter } from "./types";
+import { aguardandoConexao, PREFIXO_CONEXAO, type SituacaoConta } from "./conexao";
+import { erroPassageiro, MarketplaceError, type ContaComToken, type EntregaPedido, type MarketplaceAdapter } from "./types";
 
 export const ADAPTERS: Record<Marketplace, MarketplaceAdapter> = {
   mercadolivre: mercadoLivre,
@@ -140,7 +140,8 @@ export async function contaComToken(conta: ContaMarketplace): Promise<ContaComTo
   return { ...base, accessToken: t.accessToken };
 }
 
-type ResultadoSync = { conta: string; marketplace: Marketplace; pedidos: number; erro?: string }[];
+/** passageiro: falha que se resolve sozinha (instabilidade da plataforma); a tela mostra como aviso, não erro. */
+type ResultadoSync = { conta: string; marketplace: Marketplace; pedidos: number; erro?: string; passageiro?: boolean }[];
 
 export type OpcoesSync =
   /** Automática (a cada 15 min, ao subir e nos avisos do marketplace): só o que mudou desde a última rodada de cada conta. */
@@ -252,7 +253,7 @@ async function sincronizar(opcoes: OpcoesSync): Promise<ResultadoSync> {
       if (novidades) await db.update(contasMarketplace).set({ ultimaSincronizacao: inicio }).where(eq(contasMarketplace.id, conta.id));
       resultado.push({ conta: conta.nome, marketplace: conta.marketplace, pedidos: pedidos.length });
     } catch (e) {
-      resultado.push({ conta: conta.nome, marketplace: conta.marketplace, pedidos: 0, erro: (e as Error).message });
+      resultado.push({ conta: conta.nome, marketplace: conta.marketplace, pedidos: 0, erro: (e as Error).message, passageiro: erroPassageiro(e) || aguardandoConexao((e as Error).message) });
     }
   }
   return resultado;

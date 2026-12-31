@@ -258,6 +258,16 @@ export function traduzir(msg: string) {
   return t ? t[1] : msg;
 }
 
+/**
+ * Falha passageira do lado da plataforma (proteção de rede, instabilidade, limite de consultas, rede caída):
+ * não é erro do cliente nem do cadastro e se resolve sozinha. As telas mostram como aviso calmo, não como erro.
+ */
+export function erroPassageiro(e: unknown) {
+  if (e instanceof MarketplaceError && (e.bloqueioDeRede || e.status === 429 || (e.status ?? 0) >= 500)) return true;
+  const msg = (e as Error)?.message ?? "";
+  return /tenta de novo sozinho|tenta de novo em instantes|reconecta sozinho|timeout|timed out|aborted|fetch failed|ECONN|ETIMEDOUT|ENOTFOUND|socket hang up/i.test(msg);
+}
+
 export async function lerResposta<T>(res: Response, origem: string): Promise<T> {
   const text = await res.text();
   let body: unknown = text;
@@ -285,13 +295,19 @@ export async function lerResposta<T>(res: Response, origem: string): Promise<T> 
       const negado = /access denied|forbidden|permission/i.test(text) || res.status === 403;
       throw new MarketplaceError(
         negado
-          ? `${origem} bloqueou o acesso do servidor do ERP (${res.status}, bloqueio de rede do lado deles, não é erro do cadastro)`
-          : `${origem} respondeu com uma página de erro (${res.status}); o ERP tenta de novo sozinho`,
+          ? `${origem} está com instabilidade e não respondeu agora; o ERP tenta de novo sozinho em alguns minutos`
+          : `${origem} não respondeu agora; o ERP tenta de novo sozinho em alguns minutos`,
         res.status,
         negado,
       );
     }
-    throw new MarketplaceError(`${origem} (${res.status}): ${traduzir(msg || text.slice(0, 300))}`, res.status);
+    // Instabilidade do lado deles (5xx, limite de consultas): aviso calmo, sem código técnico na tela.
+    if (res.status >= 500 || res.status === 429)
+      throw new MarketplaceError(
+        res.status === 429 ? `${origem} pediu uma pausa entre as consultas; o ERP tenta de novo em instantes` : `${origem} não respondeu agora; o ERP tenta de novo sozinho em alguns minutos`,
+        res.status,
+      );
+    throw new MarketplaceError(`${origem}: ${traduzir(msg || text.slice(0, 300))}`, res.status);
   }
   return body as T;
 }
