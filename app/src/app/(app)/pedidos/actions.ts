@@ -11,7 +11,8 @@ import { notaVale } from "@/lib/nota-pedido";
 import { z } from "zod";
 import { atualizarEstoqueDoPedido, movimentar } from "@/lib/estoque";
 import { atualizarFinanceiroDoPedido } from "@/lib/financeiro";
-import { adapter, buscarNotasDosPedidos, contaComToken, MARKETPLACE_INFO, sincronizarPedidos } from "@/lib/marketplaces";
+import { adapter, buscarNotasDosPedidos, contaComToken, sincronizarPedidos } from "@/lib/marketplaces";
+import { erroPassageiro } from "@/lib/marketplaces/types";
 import { enviarNotaAoMarketplace } from "@/lib/marketplaces/enviar-nota";
 import { importarNotasDoPedido } from "@/lib/marketplaces/notas-externas";
 import type { Situacao } from "@/lib/marketplaces/situacao";
@@ -35,18 +36,13 @@ export async function sincronizarManual(voltar: string, form: FormData) {
       });
   revalidatePath("/pedidos");
   revalidatePath("/");
+  // Instabilidade passageira do marketplace não é erro de ninguém: o ERP busca de novo sozinho em
+  // segundo plano (1 e 3 min) e nenhum pedido se perde, então nem vira aviso na tela.
   const erros = r.filter((x) => x.erro && !x.passageiro);
-  // Instabilidade do lado da plataforma: não é erro de ninguém; vira aviso calmo e o ERP retoma sozinho.
-  const instaveis = r.filter((x) => x.erro && x.passageiro);
   const total = r.reduce((s, x) => s + x.pedidos, 0);
-  const ok = r.length ? `${total} pedido(s) ${novidades ? "novos ou alterados" : "no período"}, de ${r.length - instaveis.length} conta(s).` : "Nenhuma conta conectada: conecte em Marketplaces.";
-  const aviso = instaveis.length
-    ? `${[...new Set(instaveis.map((x) => MARKETPLACE_INFO[x.marketplace].nome))].join(" e ")} não respondeu agora (${instaveis.map((x) => x.conta).join(", ")}). O ERP busca de novo sozinho em alguns minutos; nenhum pedido se perde.`
-    : "";
-  const q = [
-    erros.length ? `erro=${encodeURIComponent(erros.map((e) => `${e.conta}: ${e.erro}`).join(" | "))}` : `ok=${encodeURIComponent(ok)}`,
-    aviso ? `aviso=${encodeURIComponent(aviso)}` : "",
-  ].filter(Boolean).join("&");
+  const q = erros.length
+    ? `erro=${encodeURIComponent(erros.map((e) => `${e.conta}: ${e.erro}`).join(" | "))}`
+    : `ok=${encodeURIComponent(r.length ? `${total} pedido(s) ${novidades ? "novos ou alterados" : "no período"}, de ${r.length} conta(s).` : "Nenhuma conta conectada: conecte em Marketplaces.")}`;
   redirect(`${voltar}${voltar.includes("?") ? "&" : "?"}${q}`);
 }
 
@@ -56,11 +52,15 @@ export async function buscarNotas(voltar: string) {
   let q: string;
   try {
     const r = await buscarNotasDosPedidos();
-    q = r.erros.length
-      ? `erro=${encodeURIComponent(`${r.notas} nota(s) importada(s); falhas: ${r.erros.slice(0, 3).join(" | ")}`)}`
+    // Instabilidade passageira do Magalu: a busca automática pega essas notas na próxima rodada.
+    const erros = r.erros.filter((x) => !/tenta de novo sozinho|tenta de novo em instantes|reconecta sozinho/i.test(x));
+    q = erros.length
+      ? `erro=${encodeURIComponent(`${r.notas} nota(s) importada(s); falhas: ${erros.slice(0, 3).join(" | ")}`)}`
       : `ok=${encodeURIComponent(r.pedidos ? `${r.notas} nota(s) encontrada(s) em ${r.pedidos} pedido(s).` : "Todos os pedidos faturados já estão com a nota.")}`;
   } catch (e) {
-    q = `erro=${encodeURIComponent((e as Error).message)}`;
+    q = erroPassageiro(e)
+      ? `ok=${encodeURIComponent("Busca de notas em andamento: o Magalu demorou a responder e o ERP termina sozinho em alguns minutos.")}`
+      : `erro=${encodeURIComponent((e as Error).message)}`;
   }
   revalidatePath("/pedidos");
   redirect(`${voltar}${voltar.includes("?") ? "&" : "?"}${q}`);

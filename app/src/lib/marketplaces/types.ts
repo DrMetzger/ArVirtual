@@ -258,6 +258,9 @@ export function traduzir(msg: string) {
   return t ? t[1] : msg;
 }
 
+/** Identificação do sistema nas chamadas às APIs (boa prática; sem ela o Node manda só "node"). */
+export const USER_AGENT = "ArVirtual-ERP/1.0 (+https://app.arvirtual.com.br)";
+
 /**
  * Falha passageira do lado da plataforma (proteção de rede, instabilidade, limite de consultas, rede caída):
  * não é erro do cliente nem do cadastro e se resolve sozinha. As telas mostram como aviso calmo, não como erro.

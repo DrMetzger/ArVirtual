@@ -2,7 +2,7 @@ import "server-only";
 import { identidade } from "@/lib/identidade";
 import { atributosDaCategoria, categoriaMagaluPara, fichaObrigatoria, fichaRegulatoria, REGULATORIO, regulatoriosPadrao } from "./magalu-categoria";
 import { getSetting, getSettings } from "@/lib/settings";
-import { aplicarCampos, erroPassageiro, fotoJpeg, lerResposta, MarketplaceError, PublicacaoPendente, type SituacaoAnuncio, type AnuncioExterno, type MarketplaceAdapter, type Tokens, type DadosRaioX, type ContaComToken } from "./types";
+import { aplicarCampos, erroPassageiro, USER_AGENT, fotoJpeg, lerResposta, MarketplaceError, PublicacaoPendente, type SituacaoAnuncio, type AnuncioExterno, type MarketplaceAdapter, type Tokens, type DadosRaioX, type ContaComToken } from "./types";
 
 // API aberta do Magalu (https://developers.magalu.com). Login via ID Magalu (OAuth2).
 // Escopos e endpoints de seller conforme a documentação pública; confira no portal ao
@@ -80,7 +80,7 @@ async function token(body: Record<string, string>) {
   const form = body.grant_type === "refresh_token";
   const res = await fetch(`${ID}/oauth/token`, {
     method: "POST",
-    headers: { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json", Accept: "application/json" },
+    headers: { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json", Accept: "application/json", "User-Agent": USER_AGENT },
     body: form ? new URLSearchParams(body) : JSON.stringify(body),
     signal: AbortSignal.timeout(30_000),
   });
@@ -95,7 +95,7 @@ async function api<T>(path: string, accessToken: string, init: RequestInit = {})
     try {
       const res = await fetch(`${API}${path}`, {
         ...init,
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Accept: "application/json", ...init.headers },
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Accept: "application/json", "User-Agent": USER_AGENT, ...init.headers },
         signal: AbortSignal.timeout(30_000),
       });
       return await lerResposta<T>(res, "Magalu");
@@ -626,7 +626,7 @@ export const magalu: MarketplaceAdapter = {
     const out: Record<string, SituacaoAnuncio> = {};
     for (const id of ids) {
       const res = await fetch(`${API}/seller/v1/portfolios/skus/${encodeURIComponent(id)}`, {
-        headers: { Authorization: `Bearer ${conta.accessToken}`, Accept: "application/json" },
+        headers: { Authorization: `Bearer ${conta.accessToken}`, Accept: "application/json", "User-Agent": USER_AGENT },
         signal: AbortSignal.timeout(30_000),
       }).catch(() => null);
       if (!res) continue;
@@ -773,7 +773,7 @@ export const magalu: MarketplaceAdapter = {
     };
     const res = await fetch(`${API}/seller/v1/logistics/shipping-labels`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${conta.accessToken}`, "Content-Type": "application/json", Accept: "application/json" },
+      headers: { Authorization: `Bearer ${conta.accessToken}`, "Content-Type": "application/json", Accept: "application/json", "User-Agent": USER_AGENT },
       body: JSON.stringify(corpo),
       signal: AbortSignal.timeout(60_000),
     });
